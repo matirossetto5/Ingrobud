@@ -8,8 +8,7 @@ import {
   estadoLabel,
   revisionLabel,
   type Presupuesto,
-  type PresupuestoVersion,
-} from '@/types/presupuesto'
+  type PresupuestoVersion, codigoPresupuesto } from '@/types/presupuesto'
 import { generarPresupuestoPdf } from '@/lib/presupuestoPdf'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -52,7 +51,7 @@ export function PresupuestoDetailPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold">Presupuesto N° {presupuesto.numero}</h1>
+            <h1 className="text-2xl font-semibold">Presupuesto {codigoPresupuesto(presupuesto.numero)}</h1>
             <Badge>{revisionLabel(presupuesto.revision)}</Badge>
             <Badge variant={estadoBadgeVariant(presupuesto.estado)}>{estadoLabel(presupuesto.estado)}</Badge>
           </div>

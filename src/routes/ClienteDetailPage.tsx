@@ -6,7 +6,7 @@ import { usePresupuestos } from '@/hooks/usePresupuestos'
 import { usePagos } from '@/hooks/usePagos'
 import { useIndicesCac } from '@/hooks/useIndicesCac'
 import { calcularResumenCobros, esCobrable, saldoActualizado, saldoPendiente, sumarPorMoneda } from '@/lib/cobros'
-import { estadoBadgeVariant, estadoLabel, revisionLabel } from '@/types/presupuesto'
+import { estadoBadgeVariant, estadoLabel, revisionLabel, codigoPresupuesto } from '@/types/presupuesto'
 import { metodoLabel } from '@/types/pago'
 import type { ClienteInput } from '@/types/cliente'
 import { formatCurrency, formatDate } from '@/lib/utils'
@@ -171,7 +171,7 @@ export function ClienteDetailPage() {
                   return (
                   <TableRow key={presupuesto.id}>
                     <TableCell className="font-medium whitespace-nowrap">
-                      {presupuesto.numero}
+                      {codigoPresupuesto(presupuesto.numero)}
                       {presupuesto.revision > 0 && (
                         <span className="ml-2 text-xs font-normal text-muted-foreground">
                           {revisionLabel(presupuesto.revision)}
@@ -226,7 +226,7 @@ export function ClienteDetailPage() {
                 {pagosCliente.map((pago) => (
                   <TableRow key={pago.id}>
                     <TableCell className="text-muted-foreground">{formatDate(pago.fecha)}</TableCell>
-                    <TableCell>N° {numeroPorPresupuesto.get(pago.presupuestoId) ?? '—'}</TableCell>
+                    <TableCell>{numeroPorPresupuesto.has(pago.presupuestoId) ? codigoPresupuesto(numeroPorPresupuesto.get(pago.presupuestoId)!) : '—'}</TableCell>
                     <TableCell className="text-muted-foreground">{metodoLabel(pago.metodo)}</TableCell>
                     <TableCell className="text-muted-foreground">{pago.notas || '—'}</TableCell>
                     <TableCell className="text-right whitespace-nowrap">

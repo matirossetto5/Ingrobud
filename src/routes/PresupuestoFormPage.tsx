@@ -16,8 +16,7 @@ import {
   type Moneda,
   type PresupuestoInput,
   type PresupuestoSeccion,
-  revisionLabel,
-} from '@/types/presupuesto'
+  revisionLabel, codigoPresupuesto } from '@/types/presupuesto'
 import { formatCurrency, formatMes } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -172,7 +171,7 @@ export function PresupuestoFormPage() {
       <div>
         <h1 className="text-2xl font-semibold">
           {isEdit && presupuesto
-            ? `Editar presupuesto N° ${presupuesto.numero} — ${revisionLabel(presupuesto.revision)}`
+            ? `Editar presupuesto ${codigoPresupuesto(presupuesto.numero)} — ${revisionLabel(presupuesto.revision)}`
             : 'Nuevo presupuesto'}
         </h1>
         <p className="text-muted-foreground">Armá el presupuesto por secciones e ítems.</p>

@@ -126,9 +126,13 @@ export const OBSERVACIONES_SUGERIDAS: string[] = [
   'No incluye estudios de suelos. Deberá ser provisto antes de comenzar las tareas.',
 ]
 
-/** Código que se imprime en el PDF: `PP-052-R2` (número de presupuesto y revisión). */
-export function codigoPresupuesto(numero: number, revision: number): string {
-  return `PP-${String(numero).padStart(3, '0')}-R${revision}`
+/**
+ * Código del presupuesto: `PP-001` para la versión original y `PP-001-R2` desde la revisión 1.
+ * Sin revisión, es el código base que identifica al presupuesto en toda la app.
+ */
+export function codigoPresupuesto(numero: number, revision = 0): string {
+  const base = `PP-${String(numero).padStart(3, '0')}`
+  return revision > 0 ? `${base}-R${revision}` : base
 }
 
 export function revisionLabel(revision: number): string {

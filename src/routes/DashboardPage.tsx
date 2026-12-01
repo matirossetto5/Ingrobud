@@ -5,7 +5,7 @@ import { useIndicesCac } from '@/hooks/useIndicesCac'
 import { calcularResumenCobros, saldoActualizado, saldoPendiente, sumarPorMoneda } from '@/lib/cobros'
 import { MontosPorMoneda } from '@/components/MontosPorMoneda'
 import { formatCurrency, formatDate } from '@/lib/utils'
-import { estadoBadgeVariant, estadoLabel } from '@/types/presupuesto'
+import { estadoBadgeVariant, estadoLabel, codigoPresupuesto } from '@/types/presupuesto'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 
@@ -88,7 +88,7 @@ export function DashboardPage() {
                   className="flex items-center justify-between rounded-md px-2 py-1.5 text-sm hover:bg-muted"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-medium">N° {r.presupuesto.numero}</span>
+                    <span className="font-medium">{codigoPresupuesto(r.presupuesto.numero)}</span>
                     <span className="text-muted-foreground">{r.presupuesto.clienteNombre}</span>
                   </div>
                   <span className="font-medium">{formatCurrency(saldoActualizado(r, indices ?? []).monto, r.moneda)}</span>
@@ -135,7 +135,7 @@ export function DashboardPage() {
                 className="flex items-center justify-between rounded-md px-2 py-1.5 text-sm hover:bg-muted"
               >
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">N° {presupuesto.numero}</span>
+                  <span className="font-medium">{codigoPresupuesto(presupuesto.numero)}</span>
                   <span className="text-muted-foreground">{presupuesto.clienteNombre}</span>
                 </div>
                 <Badge variant={estadoBadgeVariant(presupuesto.estado)}>{estadoLabel(presupuesto.estado)}</Badge>

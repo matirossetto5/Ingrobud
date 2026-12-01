@@ -166,8 +166,14 @@ repo hasta que estés conforme.
   la ficha del cliente
 - Cada pago guarda los valores de índice usados, así el recibo no cambia si después se corrige la tabla
 
-**Próximas fases**
-- Fase 11: Deploy
+**Fase 11: Observaciones, configuración y PDF** ✅
+- Observaciones (alcance) editables por presupuesto; las frecuentes se administran en **Configuración**
+  (`config/presupuestos`)
+- Proyecto, ubicación, superficie, descripción del trabajo y unidad por ítem; PDF con portada
+- Codificación: `PP-001` (original) y `PP-001-R2` desde la revisión 1. El número sale de
+  `counters/presupuestos`; para reiniciar la numeración hay que borrar ese documento (y los presupuestos de prueba)
+
+**Fase 12: Deploy** ✅
 
 ## Despliegue
 
