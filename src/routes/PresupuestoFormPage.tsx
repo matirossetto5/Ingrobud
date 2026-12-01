@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
 import { useClientes } from '@/hooks/useClientes'
-import { useObservacionesFrecuentes } from '@/hooks/useConfig'
+import { useCatalogo, useObservacionesFrecuentes } from '@/hooks/useConfig'
 import { usePresupuesto, useCreatePresupuesto, useUpdatePresupuesto } from '@/hooks/usePresupuestos'
 import {
   ESTADOS_PRESUPUESTO,
@@ -34,6 +34,11 @@ export function PresupuestoFormPage() {
 
   const { data: clientes } = useClientes()
   const { data: presupuesto, isLoading } = usePresupuesto(id)
+  // /presupuestos/nuevo?copiar=<id>: arranca con el contenido de otro presupuesto, sin consumir número hasta guardar.
+  const copiarId = isEdit ? undefined : (searchParams.get('copiar') ?? undefined)
+  const { data: origenCopia, isLoading: cargandoCopia } = usePresupuesto(copiarId)
+  const { data: catalogoData } = useCatalogo()
+  const catalogo = catalogoData ?? []
   const createPresupuesto = useCreatePresupuesto()
   const updatePresupuesto = useUpdatePresupuesto()
 
@@ -68,13 +73,39 @@ export function PresupuestoFormPage() {
     }
   }, [presupuesto])
 
+  useEffect(() => {
+    if (!origenCopia) return
+    setForm({
+      clienteId: origenCopia.clienteId,
+      clienteNombre: origenCopia.clienteNombre,
+      fecha: new Date().toISOString().slice(0, 10),
+      validoHasta: '',
+      estado: 'borrador',
+      secciones: origenCopia.secciones.map((s) => ({
+        ...s,
+        id: crypto.randomUUID(),
+        items: s.items.map((i) => ({ ...i, id: crypto.randomUUID() })),
+      })),
+      proyecto: origenCopia.proyecto,
+      ubicacion: origenCopia.ubicacion,
+      superficie: origenCopia.superficie,
+      descripcionTrabajo: origenCopia.descripcionTrabajo,
+      notas: origenCopia.notas,
+      observaciones: origenCopia.observaciones,
+      moneda: origenCopia.moneda,
+      // Los precios copiados están a valores del mes base original: hay que confirmar el mes de la nueva cotización.
+      mesBaseCac: '',
+      etapasPago: origenCopia.etapasPago.map((e) => ({ ...e, id: crypto.randomUUID() })),
+    })
+  }, [origenCopia])
+
   // El nombre se completa cuando llegan los clientes (preselección por ?cliente=).
   if (form.clienteId && !form.clienteNombre && clientes) {
     const cliente = clientes.find((c) => c.id === form.clienteId)
     if (cliente) setForm((f) => ({ ...f, clienteNombre: cliente.nombre }))
   }
 
-  if (isEdit && isLoading) {
+  if ((isEdit && isLoading) || (copiarId && cargandoCopia)) {
     return <p className="text-sm text-muted-foreground">Cargando presupuesto…</p>
   }
 
@@ -107,6 +138,20 @@ export function PresupuestoFormPage() {
   function addItem(seccionId: string) {
     updateSecciones((secciones) =>
       secciones.map((s) => (s.id === seccionId ? { ...s, items: [...s.items, nuevoItem()] } : s)),
+    )
+  }
+
+  function addDelCatalogo(seccionId: string, catalogoId: string) {
+    const servicio = catalogo.find((c) => c.id === catalogoId)
+    if (!servicio) return
+    const nuevo = { ...nuevoItem(), descripcion: servicio.descripcion, unidad: servicio.unidad, precioUnitario: servicio.precioUnitario }
+    updateSecciones((secciones) =>
+      secciones.map((s) => {
+        if (s.id !== seccionId) return s
+        // Si la sección solo tiene el ítem vacío del principio, lo reemplaza.
+        const soloVacio = s.items.length === 1 && !s.items[0].descripcion && s.items[0].precioUnitario === 0
+        return { ...s, items: soloVacio ? [nuevo] : [...s.items, nuevo] }
+      }),
     )
   }
 
@@ -371,6 +416,21 @@ export function PresupuestoFormPage() {
                   <Plus className="h-4 w-4" />
                   Ítem
                 </Button>
+                {catalogo.length > 0 && (
+                  <select
+                    aria-label="Agregar del catálogo"
+                    className="h-9 max-w-[16rem] rounded-md border border-border bg-background px-2 text-sm"
+                    value=""
+                    onChange={(e) => e.target.value && addDelCatalogo(seccion.id, e.target.value)}
+                  >
+                    <option value="">+ Del catálogo…</option>
+                    {catalogo.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.descripcion}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <p className="text-sm text-muted-foreground">
                   Subtotal:{' '}
                   <span className="font-medium text-foreground">

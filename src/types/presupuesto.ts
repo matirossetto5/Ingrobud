@@ -115,6 +115,15 @@ export type PresupuestoVersion = Pick<
   | 'etapasPago'
 >
 
+/** Servicio frecuente del catálogo: se agrega como ítem a un presupuesto y después se ajusta ahí. */
+export interface CatalogoItem {
+  id: string
+  descripcion: string
+  unidad: string
+  /** Precio de referencia (sin moneda: se ajusta en cada presupuesto). */
+  precioUnitario: number
+}
+
 /** Observaciones de uso frecuente: se agregan con un clic y se pueden editar en cada presupuesto. */
 export const OBSERVACIONES_SUGERIDAS: string[] = [
   'Incluye memoria de cálculo y/o informes.',

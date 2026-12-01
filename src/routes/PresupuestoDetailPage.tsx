@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Eye, FileDown, GitBranchPlus, Pencil } from 'lucide-react'
+import { ArrowLeft, Eye, Copy, FileDown, GitBranchPlus, Pencil } from 'lucide-react'
 import { useCrearRevision, usePresupuesto, useRevisiones } from '@/hooks/usePresupuestos'
 import {
   calcularTotalPresupuesto,
@@ -78,6 +78,10 @@ export function PresupuestoDetailPage() {
               <Pencil className="h-4 w-4" />
               Editar
             </Link>
+          </Button>
+          <Button variant="outline" onClick={() => navigate(`/presupuestos/nuevo?copiar=${presupuesto.id}`)}>
+            <Copy className="h-4 w-4" />
+            Duplicar
           </Button>
           <Button variant={yaPresentado ? 'default' : 'outline'} onClick={() => setRevisionDialogOpen(true)}>
             <GitBranchPlus className="h-4 w-4" />

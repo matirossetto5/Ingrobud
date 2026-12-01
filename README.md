@@ -173,7 +173,13 @@ repo hasta que estés conforme.
 - Codificación: `PP-001` (original) y `PP-001-R2` desde la revisión 1. El número sale de
   `counters/presupuestos`; para reiniciar la numeración hay que borrar ese documento (y los presupuestos de prueba)
 
-**Fase 12: Deploy** ✅
+**Fase 12: Duplicar, catálogo y seguimiento** ✅
+- "Duplicar" en el detalle del presupuesto: abre el formulario con el contenido copiado (sin consumir número hasta guardar)
+- Catálogo de servicios en **Configuración** (`config/presupuestos.catalogo`), que se agrega como ítem en cada sección
+- Dashboard "Requiere atención" (`src/lib/alertas.ts`): enviados sin respuesta (7 días) o con validez vencida,
+  aprobados con saldo sin cobros hace 30 días y falta del índice CAC del mes anterior
+
+**Fase 13: Deploy** ✅
 
 ## Despliegue
 
