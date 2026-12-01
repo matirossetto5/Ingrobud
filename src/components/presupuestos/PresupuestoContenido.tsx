@@ -95,6 +95,21 @@ export function PresupuestoContenido({ presupuesto }: { presupuesto: Presupuesto
         </CardContent>
       </Card>
 
+      {presupuesto.observaciones.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Observaciones</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="list-disc space-y-1 pl-9 pr-6 text-sm text-muted-foreground">
+              {presupuesto.observaciones.map((o, i) => (
+                <li key={i}>{o}</li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
       {presupuesto.notas && (
         <Card>
           <CardHeader>

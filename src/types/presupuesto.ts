@@ -44,6 +44,8 @@ export interface Presupuesto {
   estado: EstadoPresupuesto
   secciones: PresupuestoSeccion[]
   notas: string
+  /** Observaciones / alcance: qué incluye y qué no. Una línea por punto; cambian según el presupuesto. */
+  observaciones: string[]
   moneda: Moneda
   /** Mes base de la cotización (`YYYY-MM`) para actualizar por índice CAC. Solo aplica en pesos. */
   mesBaseCac: string
@@ -71,6 +73,7 @@ export interface PresupuestoRevision {
   estado: EstadoPresupuesto
   secciones: PresupuestoSeccion[]
   notas: string
+  observaciones: string[]
   moneda: Moneda
   mesBaseCac: string
   etapasPago: EtapaPago[]
@@ -90,10 +93,22 @@ export type PresupuestoVersion = Pick<
   | 'estado'
   | 'secciones'
   | 'notas'
+  | 'observaciones'
   | 'moneda'
   | 'mesBaseCac'
   | 'etapasPago'
 >
+
+/** Observaciones de uso frecuente: se agregan con un clic y se pueden editar en cada presupuesto. */
+export const OBSERVACIONES_SUGERIDAS: string[] = [
+  'Incluye memoria de cálculo y/o informes.',
+  'Incluye planillas de cómputos de materiales.',
+  'La documentación es entregada en formato .PDF y/o .DWG.',
+  'Incluye diseño y/o cálculo de escaleras y pasarelas.',
+  'No se contemplan visitas a obra o mediciones.',
+  'No incluye presentaciones en entidades o colegios.',
+  'No incluye estudios de suelos. Deberá ser provisto antes de comenzar las tareas.',
+]
 
 export function revisionLabel(revision: number): string {
   return `Rev. ${revision}`
@@ -127,6 +142,7 @@ export function emptyPresupuestoInput(): PresupuestoInput {
     estado: 'borrador',
     secciones: [nuevaSeccion()],
     notas: '',
+    observaciones: [],
     moneda: 'ARS',
     // Se carga a mano: es el mes al que corresponden los precios cotizados.
     mesBaseCac: '',

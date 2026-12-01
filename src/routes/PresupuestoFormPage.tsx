@@ -6,6 +6,7 @@ import { usePresupuesto, useCreatePresupuesto, useUpdatePresupuesto } from '@/ho
 import {
   ESTADOS_PRESUPUESTO,
   MONEDAS,
+  OBSERVACIONES_SUGERIDAS,
   calcularSubtotalSeccion,
   calcularTotalPresupuesto,
   emptyPresupuestoInput,
@@ -54,6 +55,7 @@ export function PresupuestoFormPage() {
         estado: presupuesto.estado,
         secciones: presupuesto.secciones,
         notas: presupuesto.notas,
+        observaciones: presupuesto.observaciones,
         moneda: presupuesto.moneda,
         mesBaseCac: presupuesto.mesBaseCac,
         etapasPago: presupuesto.etapasPago,
@@ -142,12 +144,13 @@ export function PresupuestoFormPage() {
       return
     }
     setError(null)
+    const input = { ...form, observaciones: form.observaciones.map((o) => o.trim()).filter(Boolean) }
     try {
       if (isEdit && id) {
-        await updatePresupuesto.mutateAsync({ id, input: form })
+        await updatePresupuesto.mutateAsync({ id, input })
         navigate(`/presupuestos/${id}`)
       } else {
-        const newId = await createPresupuesto.mutateAsync(form)
+        const newId = await createPresupuesto.mutateAsync(input)
         navigate(`/presupuestos/${newId}`)
       }
     } catch {
@@ -360,6 +363,68 @@ export function PresupuestoFormPage() {
             moneda={form.moneda}
             onChange={(etapasPago) => update('etapasPago', etapasPago)}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Observaciones</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Alcance del trabajo: qué incluye y qué no. Se imprimen en el PDF y las podés ajustar en cada presupuesto.
+          </p>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          {form.observaciones.map((obs, i) => (
+            <div key={i} className="flex items-start gap-2">
+              <Textarea
+                rows={1}
+                value={obs}
+                onChange={(e) =>
+                  update(
+                    'observaciones',
+                    form.observaciones.map((o, j) => (j === i ? e.target.value : o)),
+                  )
+                }
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Quitar observación"
+                onClick={() => update('observaciones', form.observaciones.filter((_, j) => j !== i))}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          ))}
+          <Button
+            type="button"
+            variant="outline"
+            className="self-start"
+            onClick={() => update('observaciones', [...form.observaciones, ''])}
+          >
+            <Plus className="h-4 w-4" />
+            Observación
+          </Button>
+          {OBSERVACIONES_SUGERIDAS.some((o) => !form.observaciones.includes(o)) && (
+            <div className="flex flex-col gap-2">
+              <p className="text-xs text-muted-foreground">Agregar frecuentes:</p>
+              <div className="flex flex-wrap gap-2">
+                {OBSERVACIONES_SUGERIDAS.filter((o) => !form.observaciones.includes(o)).map((o) => (
+                  <Button
+                    key={o}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-auto whitespace-normal text-left font-normal"
+                    onClick={() => update('observaciones', [...form.observaciones.filter(Boolean), o])}
+                  >
+                    + {o}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 

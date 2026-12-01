@@ -154,6 +154,41 @@ export async function generarPresupuestoPdf(presupuesto: PresupuestoVersion): Pr
   doc.setTextColor(...INK)
   cursorY += condiciones.length * 4.5 + 6
 
+  if (presupuesto.validoHasta && presupuesto.fecha) {
+    const dias = Math.round((Date.parse(presupuesto.validoHasta) - Date.parse(presupuesto.fecha)) / 86_400_000)
+    if (dias > 0) {
+      doc.setFontSize(9)
+      doc.text(`Validez del presupuesto: ${dias} días desde la fecha de emisión.`, MARGIN_X, cursorY - 2)
+      cursorY += 4
+    }
+  }
+
+  if (presupuesto.observaciones?.length) {
+    const ancho = PAGE_WIDTH - MARGIN_X * 2 - 6
+    const bloques = presupuesto.observaciones.map((o) => doc.splitTextToSize(o, ancho) as string[])
+    const alto = 8 + bloques.reduce((sum, b) => sum + b.length * 4.5 + 1.5, 0)
+    if (cursorY + alto > PAGE_HEIGHT - 22) {
+      doc.addPage()
+      cursorY = 20
+    }
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(11)
+    doc.text('Observaciones', MARGIN_X, cursorY)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(9)
+    cursorY += 6
+    for (const lineas of bloques) {
+      if (cursorY + lineas.length * 4.5 > PAGE_HEIGHT - 22) {
+        doc.addPage()
+        cursorY = 20
+      }
+      doc.text('•', MARGIN_X + 1, cursorY)
+      doc.text(lineas, MARGIN_X + 6, cursorY)
+      cursorY += lineas.length * 4.5 + 1.5
+    }
+    cursorY += 4
+  }
+
   if (presupuesto.notas) {
     const lines = doc.splitTextToSize(presupuesto.notas, PAGE_WIDTH - MARGIN_X * 2)
     if (cursorY + 6 + lines.length * 4.5 > PAGE_HEIGHT - 22) {
