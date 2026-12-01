@@ -7,7 +7,6 @@ import { getCliente } from '@/lib/clientes'
 import { formatCurrency, formatDate, formatPorcentaje } from '@/lib/utils'
 import {
   INK,
-  LOGO_ASPECT,
   MARGIN_X,
   MUTED,
   PAGE_HEIGHT,
@@ -15,23 +14,23 @@ import {
   RIGHT,
   SOFT,
   alinearDerecha,
-  cargarImagen,
+  cargarImagenRecortada,
   cargarLogo,
   dibujarEncabezado,
   dibujarPie,
   type JsPdfWithAutoTable,
 } from '@/lib/pdfComun'
 
-export async function generarPresupuestoPdf(presupuesto: PresupuestoVersion): Promise<void> {
+async function construirPdf(presupuesto: PresupuestoVersion): Promise<{ doc: JsPdfWithAutoTable; nombre: string }> {
   const [{ jsPDF }, { default: autoTable }, logo, logoClaro, cliente] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
     cargarLogo(),
-    cargarImagen(logoOscuroUrl),
+    cargarImagenRecortada(logoOscuroUrl),
     // Sin conexión o sin cliente, el PDF sale igual con el nombre guardado en el presupuesto.
     presupuesto.clienteId ? getCliente(presupuesto.clienteId).catch(() => null) : Promise.resolve(null),
   ])
-  const doc = new jsPDF() as JsPdfWithAutoTable
+  const doc = new jsPDF({ compress: true }) as JsPdfWithAutoTable
   const money = (value: number) => formatCurrency(value, presupuesto.moneda)
   const right = RIGHT
   const codigo = codigoPresupuesto(presupuesto.numero, presupuesto.revision)
@@ -43,7 +42,7 @@ export async function generarPresupuestoPdf(presupuesto: PresupuestoVersion): Pr
   const cx = PAGE_WIDTH / 2
   if (logoClaro) {
     const w = 60
-    doc.addImage(logoClaro, 'PNG', cx - w / 2, 95, w, w / LOGO_ASPECT)
+    doc.addImage(logoClaro.dataUrl, 'PNG', cx - w / 2, 105 - w / logoClaro.aspecto / 2, w, w / logoClaro.aspecto)
   } else {
     doc.setTextColor(255, 255, 255)
     doc.setFont('helvetica', 'bold')
@@ -293,5 +292,31 @@ export async function generarPresupuestoPdf(presupuesto: PresupuestoVersion): Pr
 
   dibujarPie(doc, 2)
 
-  doc.save(`${codigo}.pdf`)
+  return { doc, nombre: `${codigo}.pdf` }
+}
+
+export async function generarPresupuestoPdf(presupuesto: PresupuestoVersion): Promise<void> {
+  const { doc, nombre } = await construirPdf(presupuesto)
+  doc.save(nombre)
+}
+
+/**
+ * Abre el menú de compartir del dispositivo (WhatsApp, mail, etc.) con el PDF adjunto.
+ * Donde el navegador no puede compartir archivos (p. ej. la PC), lo descarga.
+ * Devuelve true si se compartió, false si se descargó o se canceló.
+ */
+export async function compartirPresupuestoPdf(presupuesto: PresupuestoVersion): Promise<boolean> {
+  const { doc, nombre } = await construirPdf(presupuesto)
+  const archivo = new File([doc.output('blob')], nombre, { type: 'application/pdf' })
+  if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [archivo] })) {
+    try {
+      await navigator.share({ files: [archivo], title: nombre.replace('.pdf', '') })
+      return true
+    } catch (e) {
+      // El usuario cerró el menú de compartir: no es un error ni hace falta descargar.
+      if (e instanceof DOMException && e.name === 'AbortError') return false
+    }
+  }
+  doc.save(nombre)
+  return false
 }

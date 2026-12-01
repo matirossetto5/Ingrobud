@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { useCatalogo, useObservacionesFrecuentes, useSaveCatalogo, useSaveObservacionesFrecuentes } from '@/hooks/useConfig'
 import { Input } from '@/components/ui/input'
+import {
+  descargarCopiaCompleta,
+  exportarClientesCsv,
+  exportarPagosCsv,
+  exportarPresupuestosCsv,
+} from '@/lib/backup'
 import type { CatalogoItem } from '@/types/presupuesto'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -99,6 +105,53 @@ function CatalogoCard() {
   )
 }
 
+function CopiaDeSeguridadCard() {
+  const [trabajando, setTrabajando] = useState(false)
+  const [mensaje, setMensaje] = useState<string | null>(null)
+
+  async function ejecutar(nombre: string, accion: () => Promise<void>) {
+    setTrabajando(true)
+    setMensaje(null)
+    try {
+      await accion()
+      setMensaje(`${nombre}: descargado.`)
+    } catch {
+      setMensaje(`No se pudo generar: ${nombre}. Revisá la conexión e intentá de nuevo.`)
+    } finally {
+      setTrabajando(false)
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Copia de seguridad</CardTitle>
+        <p className="text-sm text-muted-foreground">
+          La copia completa guarda todo (clientes, presupuestos con sus revisiones, pagos, índices CAC y configuración)
+          en un archivo. Los CSV se abren en Excel para revisar o analizar. Conviene bajar una copia completa cada tanto.
+        </p>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={trabajando} onClick={() => ejecutar('Copia completa', descargarCopiaCompleta)}>
+            Copia completa (.json)
+          </Button>
+          <Button variant="outline" disabled={trabajando} onClick={() => ejecutar('Clientes', exportarClientesCsv)}>
+            Clientes (Excel)
+          </Button>
+          <Button variant="outline" disabled={trabajando} onClick={() => ejecutar('Presupuestos', exportarPresupuestosCsv)}>
+            Presupuestos (Excel)
+          </Button>
+          <Button variant="outline" disabled={trabajando} onClick={() => ejecutar('Pagos', exportarPagosCsv)}>
+            Pagos (Excel)
+          </Button>
+        </div>
+        {mensaje && <p className="text-sm text-muted-foreground">{mensaje}</p>}
+      </CardContent>
+    </Card>
+  )
+}
+
 export function ConfiguracionPage() {
   const { data, isLoading, isError } = useObservacionesFrecuentes()
   const guardar = useSaveObservacionesFrecuentes()
@@ -167,6 +220,7 @@ export function ConfiguracionPage() {
         </CardContent>
       </Card>
       <CatalogoCard />
+      <CopiaDeSeguridadCard />
     </div>
   )
 }

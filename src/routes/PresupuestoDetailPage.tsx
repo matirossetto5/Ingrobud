@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Eye, Copy, FileDown, GitBranchPlus, Pencil } from 'lucide-react'
+import { ArrowLeft, Eye, Copy, FileDown, Share2, GitBranchPlus, Pencil } from 'lucide-react'
 import { useCrearRevision, usePresupuesto, useRevisiones } from '@/hooks/usePresupuestos'
 import {
   calcularTotalPresupuesto,
@@ -9,7 +9,7 @@ import {
   revisionLabel,
   type Presupuesto,
   type PresupuestoVersion, codigoPresupuesto } from '@/types/presupuesto'
-import { generarPresupuestoPdf } from '@/lib/presupuestoPdf'
+import { compartirPresupuestoPdf, generarPresupuestoPdf } from '@/lib/presupuestoPdf'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -90,6 +90,10 @@ export function PresupuestoDetailPage() {
           <Button variant={yaPresentado ? 'outline' : 'default'} onClick={() => generarPresupuestoPdf(presupuesto)}>
             <FileDown className="h-4 w-4" />
             Descargar PDF
+          </Button>
+          <Button variant="outline" onClick={() => compartirPresupuestoPdf(presupuesto)}>
+            <Share2 className="h-4 w-4" />
+            Compartir
           </Button>
         </div>
       </div>

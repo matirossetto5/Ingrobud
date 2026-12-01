@@ -81,3 +81,49 @@ export function dibujarPie(doc: jsPDF, desdePagina = 1): void {
     doc.text(`Página ${i} de ${paginas}`, RIGHT, PAGE_HEIGHT - 11, { align: 'right' })
   }
 }
+
+export interface ImagenRecortada {
+  dataUrl: string
+  /** Ancho / alto de la imagen ya recortada. */
+  aspecto: number
+}
+
+/**
+ * Descarga una imagen con transparencia, le recorta el margen vacío y la achica a `anchoMax` px.
+ * Los logos originales son enormes (miles de px con mucho margen): embebidos tal cual el PDF pesa decenas de MB.
+ */
+export async function cargarImagenRecortada(url: string, anchoMax = 900): Promise<ImagenRecortada | null> {
+  try {
+    const blob = await (await fetch(url)).blob()
+    const bitmap = await createImageBitmap(blob)
+    const lienzo = document.createElement('canvas')
+    lienzo.width = bitmap.width
+    lienzo.height = bitmap.height
+    const ctx = lienzo.getContext('2d')
+    if (!ctx) return null
+    ctx.drawImage(bitmap, 0, 0)
+    const { data, width, height } = ctx.getImageData(0, 0, bitmap.width, bitmap.height)
+    let minX = width, minY = height, maxX = -1, maxY = -1
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (data[(y * width + x) * 4 + 3] > 8) {
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
+      }
+    }
+    if (maxX < 0) return null
+    const w = maxX - minX + 1
+    const h = maxY - minY + 1
+    const escala = Math.min(1, anchoMax / w)
+    const salida = document.createElement('canvas')
+    salida.width = Math.round(w * escala)
+    salida.height = Math.round(h * escala)
+    salida.getContext('2d')!.drawImage(lienzo, minX, minY, w, h, 0, 0, salida.width, salida.height)
+    return { dataUrl: salida.toDataURL('image/png'), aspecto: w / h }
+  } catch {
+    return null
+  }
+}

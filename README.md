@@ -185,7 +185,14 @@ repo hasta que estés conforme.
 - Alerta en el dashboard por cada etapa entregada con saldo sin cobrar; reemplaza el aviso genérico de "30 días
   sin cobros" para ese presupuesto
 
-**Fase 14: Deploy** ✅
+**Fase 14: Compartir y copia de seguridad** ✅
+- "Compartir" en el detalle del presupuesto: abre el menú del celular (WhatsApp, mail…) con el PDF adjunto;
+  donde el navegador no puede compartir archivos (PC), lo descarga
+- Configuración → Copia de seguridad: copia completa en JSON (con revisiones, índices, config y contadores) y
+  CSV de clientes, presupuestos y pagos para Excel (`;` como separador, decimales con coma)
+- Los PDF se generan comprimidos y el logo de la portada se recorta y achica (pesan decenas de KB)
+
+**Fase 15: Deploy** ✅
 
 ## Despliegue
 

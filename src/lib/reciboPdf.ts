@@ -58,7 +58,7 @@ export async function generarReciboPdf({
     pago.clienteId ? getCliente(pago.clienteId).catch(() => null) : Promise.resolve(null),
     necesitaIndices ? getIndicesCac().catch(() => []) : Promise.resolve([]),
   ])
-  const doc = new jsPDF() as JsPdfWithAutoTable
+  const doc = new jsPDF({ compress: true }) as JsPdfWithAutoTable
   const money = (value: number) => formatCurrency(value, pago.moneda)
   const ancho = PAGE_WIDTH - MARGIN_X * 2
 
