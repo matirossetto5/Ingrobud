@@ -95,7 +95,7 @@ export function PresupuestoFormPage() {
       moneda: origenCopia.moneda,
       // Los precios copiados están a valores del mes base original: hay que confirmar el mes de la nueva cotización.
       mesBaseCac: '',
-      etapasPago: origenCopia.etapasPago.map((e) => ({ ...e, id: crypto.randomUUID() })),
+      etapasPago: origenCopia.etapasPago.map((e) => ({ ...e, id: crypto.randomUUID(), entregadaEl: '' })),
     })
   }, [origenCopia])
 

@@ -1,7 +1,7 @@
 import { mesAnterior, actualizaPorCac, type Presupuesto } from '@/types/presupuesto'
 import type { Pago } from '@/types/pago'
 import type { IndiceCac } from '@/types/indiceCac'
-import { calcularResumenCobros, saldoPendiente, ultimoMesCac } from '@/lib/cobros'
+import { calcularResumenCobros, calcularResumenEtapas, saldoPendiente, ultimoMesCac } from '@/lib/cobros'
 import { formatCurrency, formatMes } from '@/lib/utils'
 
 /** Días desde que se envió un presupuesto para considerarlo "sin respuesta". */
@@ -54,9 +54,24 @@ export function calcularAlertas(
   }
 
   const resumen = calcularResumenCobros(presupuestos, pagos)
+  const conAvisoDeEtapa = new Set<string>()
+  for (const r of resumen) {
+    if (saldoPendiente(r) <= 0) continue
+    for (const { etapa, pendiente } of calcularResumenEtapas(r.presupuesto, pagos).etapas) {
+      if (!etapa.entregadaEl || pendiente <= 0.005) continue
+      conAvisoDeEtapa.add(r.presupuesto.id)
+      alertas.push({
+        id: `entrega-${r.presupuesto.id}-${etapa.id}`,
+        tipo: 'cobro',
+        titulo: `${r.presupuesto.clienteNombre || 'Presupuesto'}: cobrar "${etapa.descripcion || 'etapa'}"`,
+        detalle: `Entregada hace ${Math.max(diasEntre(etapa.entregadaEl, hoy), 0)} días y quedan ${formatCurrency(pendiente, r.moneda)} (a valores base) sin cobrar.`,
+        to: `/presupuestos/${r.presupuesto.id}`,
+      })
+    }
+  }
   for (const r of resumen) {
     const saldo = saldoPendiente(r)
-    if (saldo <= 0) continue
+    if (saldo <= 0 || conAvisoDeEtapa.has(r.presupuesto.id)) continue
     const fechas = pagos.filter((pg) => pg.presupuestoId === r.presupuesto.id).map((pg) => pg.fecha)
     const ultimo = fechas.length > 0 ? fechas.reduce((a, b) => (a > b ? a : b)) : r.presupuesto.fecha
     const dias = diasEntre(ultimo, hoy)

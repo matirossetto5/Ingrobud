@@ -19,6 +19,8 @@ export interface EtapaPago {
   id: string
   descripcion: string
   porcentaje: number
+  /** Fecha (`YYYY-MM-DD`) en que se entregó el trabajo de la etapa y pasa a ser cobrable; '' si todavía no. */
+  entregadaEl: string
 }
 
 export interface PresupuestoItem {
@@ -153,7 +155,7 @@ export function nuevoItem(): PresupuestoItem {
 }
 
 export function nuevaEtapa(descripcion = '', porcentaje = 0): EtapaPago {
-  return { id: crypto.randomUUID(), descripcion, porcentaje }
+  return { id: crypto.randomUUID(), descripcion, porcentaje, entregadaEl: '' }
 }
 
 /** Mes anterior a la fecha dada (`YYYY-MM-DD` o `YYYY-MM`), en formato `YYYY-MM`. */

@@ -179,7 +179,13 @@ repo hasta que estés conforme.
 - Dashboard "Requiere atención" (`src/lib/alertas.ts`): enviados sin respuesta (7 días) o con validez vencida,
   aprobados con saldo sin cobros hace 30 días y falta del índice CAC del mes anterior
 
-**Fase 13: Deploy** ✅
+**Fase 13: Etapa entregada** ✅
+- Cada etapa del plan de pagos se marca como **entregada** (con fecha editable) en la Cobranza del presupuesto.
+  Es seguimiento: no genera revisión y se guarda en `etapasPago[].entregadaEl`
+- Alerta en el dashboard por cada etapa entregada con saldo sin cobrar; reemplaza el aviso genérico de "30 días
+  sin cobros" para ese presupuesto
+
+**Fase 14: Deploy** ✅
 
 ## Despliegue
 

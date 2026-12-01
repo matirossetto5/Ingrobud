@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { CheckCircle2, Plus } from 'lucide-react'
 import { usePagos } from '@/hooks/usePagos'
+import { useMarcarEtapaEntregada } from '@/hooks/usePresupuestos'
+import { Input } from '@/components/ui/input'
 import { useIndicesCac } from '@/hooks/useIndicesCac'
 import { calcularActualizacion } from '@/lib/indicesCac'
 import { calcularResumenEtapas, etapaDePago, ultimoMesCac } from '@/lib/cobros'
@@ -19,6 +21,7 @@ export function CobranzaPorEtapa({ presupuesto }: { presupuesto: Presupuesto }) 
   const { data: pagos } = usePagos()
   const { data: indices } = useIndicesCac()
   const [etapaDialog, setEtapaDialog] = useState<string | null>(null)
+  const marcar = useMarcarEtapaEntregada()
 
   const pagosPresupuesto = (pagos ?? []).filter((p) => p.presupuestoId === presupuesto.id)
   const aprobado = presupuesto.estado === 'aprobado'
@@ -50,6 +53,7 @@ export function CobranzaPorEtapa({ presupuesto }: { presupuesto: Presupuesto }) 
           <TableHeader>
             <TableRow>
               <TableHead>Etapa</TableHead>
+              <TableHead>Entrega</TableHead>
               <TableHead className="text-right">Monto base</TableHead>
               <TableHead className="text-right">Cancelado</TableHead>
               <TableHead className="text-right">Pendiente</TableHead>
@@ -63,6 +67,42 @@ export function CobranzaPorEtapa({ presupuesto }: { presupuesto: Presupuesto }) 
                 <TableCell>
                   {etapa.descripcion || '—'}
                   <span className="ml-2 text-xs text-muted-foreground">{formatPorcentaje(etapa.porcentaje)}</span>
+                </TableCell>
+                <TableCell>
+                  {etapa.entregadaEl ? (
+                    <div className="flex items-center gap-1">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+                      <Input
+                        type="date"
+                        aria-label="Fecha de entrega"
+                        className="h-8 w-36"
+                        value={etapa.entregadaEl}
+                        disabled={marcar.isPending}
+                        onChange={(e) =>
+                          e.target.value && marcar.mutate({ presupuesto, etapaId: etapa.id, fecha: e.target.value })
+                        }
+                      />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={marcar.isPending}
+                        onClick={() => marcar.mutate({ presupuesto, etapaId: etapa.id, fecha: '' })}
+                      >
+                        Quitar
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={!aprobado || marcar.isPending}
+                      onClick={() =>
+                        marcar.mutate({ presupuesto, etapaId: etapa.id, fecha: new Date().toISOString().slice(0, 10) })
+                      }
+                    >
+                      Marcar entregada
+                    </Button>
+                  )}
                 </TableCell>
                 <TableCell className="text-right whitespace-nowrap">{money(monto)}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">{money(cancelado)}</TableCell>
@@ -87,6 +127,7 @@ export function CobranzaPorEtapa({ presupuesto }: { presupuesto: Presupuesto }) 
             {(sinEtapa.cancelado > 0 || etapas.length === 0) && (
               <TableRow>
                 <TableCell className="text-muted-foreground">A cuenta (sin etapa)</TableCell>
+                <TableCell />
                 <TableCell />
                 <TableCell className="text-right whitespace-nowrap">{money(sinEtapa.cancelado)}</TableCell>
                 <TableCell />
