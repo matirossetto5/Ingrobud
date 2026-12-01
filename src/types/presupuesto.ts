@@ -24,6 +24,8 @@ export interface EtapaPago {
 export interface PresupuestoItem {
   id: string
   descripcion: string
+  /** Unidad de la cantidad (m², u., gl., hs…). Opcional. */
+  unidad: string
   cantidad: number
   precioUnitario: number
 }
@@ -43,6 +45,12 @@ export interface Presupuesto {
   validoHasta: string
   estado: EstadoPresupuesto
   secciones: PresupuestoSeccion[]
+  /** Datos del proyecto (opcionales): se muestran en el PDF. */
+  proyecto: string
+  ubicacion: string
+  /** Superficie en m² (0 si no aplica). */
+  superficie: number
+  descripcionTrabajo: string
   notas: string
   /** Observaciones / alcance: qué incluye y qué no. Una línea por punto; cambian según el presupuesto. */
   observaciones: string[]
@@ -72,6 +80,10 @@ export interface PresupuestoRevision {
   validoHasta: string
   estado: EstadoPresupuesto
   secciones: PresupuestoSeccion[]
+  proyecto: string
+  ubicacion: string
+  superficie: number
+  descripcionTrabajo: string
   notas: string
   observaciones: string[]
   moneda: Moneda
@@ -92,6 +104,10 @@ export type PresupuestoVersion = Pick<
   | 'validoHasta'
   | 'estado'
   | 'secciones'
+  | 'proyecto'
+  | 'ubicacion'
+  | 'superficie'
+  | 'descripcionTrabajo'
   | 'notas'
   | 'observaciones'
   | 'moneda'
@@ -110,12 +126,17 @@ export const OBSERVACIONES_SUGERIDAS: string[] = [
   'No incluye estudios de suelos. Deberá ser provisto antes de comenzar las tareas.',
 ]
 
+/** Código que se imprime en el PDF: `PP-052-R2` (número de presupuesto y revisión). */
+export function codigoPresupuesto(numero: number, revision: number): string {
+  return `PP-${String(numero).padStart(3, '0')}-R${revision}`
+}
+
 export function revisionLabel(revision: number): string {
   return `Rev. ${revision}`
 }
 
 export function nuevoItem(): PresupuestoItem {
-  return { id: crypto.randomUUID(), descripcion: '', cantidad: 1, precioUnitario: 0 }
+  return { id: crypto.randomUUID(), descripcion: '', unidad: '', cantidad: 1, precioUnitario: 0 }
 }
 
 export function nuevaEtapa(descripcion = '', porcentaje = 0): EtapaPago {
@@ -141,6 +162,10 @@ export function emptyPresupuestoInput(): PresupuestoInput {
     validoHasta: '',
     estado: 'borrador',
     secciones: [nuevaSeccion()],
+    proyecto: '',
+    ubicacion: '',
+    superficie: 0,
+    descripcionTrabajo: '',
     notas: '',
     observaciones: [],
     moneda: 'ARS',

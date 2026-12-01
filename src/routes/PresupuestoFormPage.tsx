@@ -2,11 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
 import { useClientes } from '@/hooks/useClientes'
+import { useObservacionesFrecuentes } from '@/hooks/useConfig'
 import { usePresupuesto, useCreatePresupuesto, useUpdatePresupuesto } from '@/hooks/usePresupuestos'
 import {
   ESTADOS_PRESUPUESTO,
   MONEDAS,
-  OBSERVACIONES_SUGERIDAS,
   calcularSubtotalSeccion,
   calcularTotalPresupuesto,
   emptyPresupuestoInput,
@@ -44,6 +44,8 @@ export function PresupuestoFormPage() {
     clienteId: isEdit ? '' : (searchParams.get('cliente') ?? ''),
   }))
   const [error, setError] = useState<string | null>(null)
+  const { data: frecuentesData } = useObservacionesFrecuentes()
+  const frecuentes = frecuentesData ?? []
 
   useEffect(() => {
     if (presupuesto) {
@@ -54,6 +56,10 @@ export function PresupuestoFormPage() {
         validoHasta: presupuesto.validoHasta,
         estado: presupuesto.estado,
         secciones: presupuesto.secciones,
+        proyecto: presupuesto.proyecto,
+        ubicacion: presupuesto.ubicacion,
+        superficie: presupuesto.superficie,
+        descripcionTrabajo: presupuesto.descripcionTrabajo,
         notas: presupuesto.notas,
         observaciones: presupuesto.observaciones,
         moneda: presupuesto.moneda,
@@ -114,7 +120,7 @@ export function PresupuestoFormPage() {
   function updateItem(
     seccionId: string,
     itemId: string,
-    patch: Partial<{ descripcion: string; cantidad: number; precioUnitario: number }>,
+    patch: Partial<{ descripcion: string; unidad: string; cantidad: number; precioUnitario: number }>,
   ) {
     updateSecciones((secciones) =>
       secciones.map((s) =>
@@ -245,6 +251,33 @@ export function PresupuestoFormPage() {
               </SelectContent>
             </Select>
           </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="proyecto">Proyecto</Label>
+            <Input id="proyecto" value={form.proyecto} onChange={(e) => update('proyecto', e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="ubicacion">Ubicación</Label>
+            <Input id="ubicacion" value={form.ubicacion} onChange={(e) => update('ubicacion', e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="superficie">Superficie (m²)</Label>
+            <Input
+              id="superficie"
+              type="number"
+              min={0}
+              step="any"
+              value={form.superficie || ''}
+              onChange={(e) => update('superficie', Number(e.target.value))}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <Label htmlFor="descripcionTrabajo">Descripción del trabajo</Label>
+            <Textarea
+              id="descripcionTrabajo"
+              value={form.descripcionTrabajo}
+              onChange={(e) => update('descripcionTrabajo', e.target.value)}
+            />
+          </div>
           {form.moneda === 'ARS' && (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="mesBaseCac">Mes base (índice CAC)</Label>
@@ -290,7 +323,7 @@ export function PresupuestoFormPage() {
               {seccion.items.map((item) => (
                 <div key={item.id} className="grid grid-cols-12 gap-2">
                   <Input
-                    className="col-span-12 sm:col-span-6"
+                    className="col-span-12 sm:col-span-4"
                     placeholder="Descripción"
                     value={item.descripcion}
                     onChange={(e) => updateItem(seccion.id, item.id, { descripcion: e.target.value })}
@@ -299,10 +332,16 @@ export function PresupuestoFormPage() {
                     className="col-span-4 sm:col-span-2"
                     type="number"
                     min={0}
-                    step="1"
+                    step="any"
                     placeholder="Cantidad"
                     value={item.cantidad}
                     onChange={(e) => updateItem(seccion.id, item.id, { cantidad: Number(e.target.value) })}
+                  />
+                  <Input
+                    className="col-span-4 sm:col-span-2"
+                    placeholder="Unidad (m², gl…)"
+                    value={item.unidad}
+                    onChange={(e) => updateItem(seccion.id, item.id, { unidad: e.target.value })}
                   />
                   <Input
                     className="col-span-6 sm:col-span-3"
@@ -406,11 +445,11 @@ export function PresupuestoFormPage() {
             <Plus className="h-4 w-4" />
             Observación
           </Button>
-          {OBSERVACIONES_SUGERIDAS.some((o) => !form.observaciones.includes(o)) && (
+          {frecuentes.some((o) => !form.observaciones.includes(o)) && (
             <div className="flex flex-col gap-2">
-              <p className="text-xs text-muted-foreground">Agregar frecuentes:</p>
+              <p className="text-xs text-muted-foreground">Agregar frecuentes (se administran en Configuración):</p>
               <div className="flex flex-wrap gap-2">
-                {OBSERVACIONES_SUGERIDAS.filter((o) => !form.observaciones.includes(o)).map((o) => (
+                {frecuentes.filter((o) => !form.observaciones.includes(o)).map((o) => (
                   <Button
                     key={o}
                     type="button"

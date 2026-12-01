@@ -13,7 +13,7 @@ export const RIGHT = PAGE_WIDTH - MARGIN_X
 export const INK: [number, number, number] = [8, 6, 13]
 export const MUTED: [number, number, number] = [113, 113, 122]
 export const SOFT: [number, number, number] = [244, 244, 245]
-const LOGO_ASPECT = 900 / 204
+export const LOGO_ASPECT = 900 / 204
 
 /** Alinea a la derecha encabezado y celdas de las columnas numéricas. */
 export function alinearDerecha(columnas: number[]) {
@@ -22,9 +22,14 @@ export function alinearDerecha(columnas: number[]) {
   }
 }
 
-export async function cargarLogo(): Promise<string | null> {
+export function cargarLogo(): Promise<string | null> {
+  return cargarImagen(logoUrl)
+}
+
+/** Imagen como data URL; null si no se puede descargar (p. ej. sin conexión). */
+export async function cargarImagen(url: string): Promise<string | null> {
   try {
-    const blob = await (await fetch(logoUrl)).blob()
+    const blob = await (await fetch(url)).blob()
     return await new Promise((resolve, reject) => {
       const reader = new FileReader()
       reader.onload = () => resolve(reader.result as string)
@@ -62,9 +67,9 @@ export function dibujarEncabezado(doc: jsPDF, logo: string | null): number {
 }
 
 /** Pie en todas las páginas: firma profesional y numeración. */
-export function dibujarPie(doc: jsPDF): void {
+export function dibujarPie(doc: jsPDF, desdePagina = 1): void {
   const paginas = doc.getNumberOfPages()
-  for (let i = 1; i <= paginas; i++) {
+  for (let i = desdePagina; i <= paginas; i++) {
     doc.setPage(i)
     doc.setDrawColor(228, 228, 231)
     doc.setLineWidth(0.3)

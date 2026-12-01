@@ -1,16 +1,21 @@
 import type { PresupuestoVersion } from '@/types/presupuesto'
-import { calcularSubtotalSeccion, calcularTotalPresupuesto, montoEtapa, revisionLabel } from '@/types/presupuesto'
+import { calcularTotalPresupuesto, codigoPresupuesto, estadoLabel, montoEtapa } from '@/types/presupuesto'
+import { EMPRESA } from '@/lib/empresa'
+import logoOscuroUrl from '@/assets/brand/logo-lockup-dark-bg.png'
 import { textoActualizacion } from '@/lib/condiciones'
 import { getCliente } from '@/lib/clientes'
 import { formatCurrency, formatDate, formatPorcentaje } from '@/lib/utils'
 import {
   INK,
+  LOGO_ASPECT,
   MARGIN_X,
   MUTED,
   PAGE_HEIGHT,
   PAGE_WIDTH,
   RIGHT,
+  SOFT,
   alinearDerecha,
+  cargarImagen,
   cargarLogo,
   dibujarEncabezado,
   dibujarPie,
@@ -18,83 +23,165 @@ import {
 } from '@/lib/pdfComun'
 
 export async function generarPresupuestoPdf(presupuesto: PresupuestoVersion): Promise<void> {
-  const [{ jsPDF }, { default: autoTable }, logo, cliente] = await Promise.all([
+  const [{ jsPDF }, { default: autoTable }, logo, logoClaro, cliente] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
     cargarLogo(),
+    cargarImagen(logoOscuroUrl),
     // Sin conexión o sin cliente, el PDF sale igual con el nombre guardado en el presupuesto.
     presupuesto.clienteId ? getCliente(presupuesto.clienteId).catch(() => null) : Promise.resolve(null),
   ])
   const doc = new jsPDF() as JsPdfWithAutoTable
   const money = (value: number) => formatCurrency(value, presupuesto.moneda)
   const right = RIGHT
-  let cursorY = dibujarEncabezado(doc, logo)
+  const codigo = codigoPresupuesto(presupuesto.numero, presupuesto.revision)
+  const nombreCliente = cliente?.nombre || presupuesto.clienteNombre || '—'
 
-  // Título y fechas.
-  cursorY += 9
-  doc.setTextColor(...INK)
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(14)
-  doc.text(`PRESUPUESTO N° ${presupuesto.numero}`, MARGIN_X, cursorY)
+  // Portada.
+  doc.setFillColor(...INK)
+  doc.rect(0, 0, PAGE_WIDTH, PAGE_HEIGHT, 'F')
+  const cx = PAGE_WIDTH / 2
+  if (logoClaro) {
+    const w = 60
+    doc.addImage(logoClaro, 'PNG', cx - w / 2, 95, w, w / LOGO_ASPECT)
+  } else {
+    doc.setTextColor(255, 255, 255)
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(26)
+    doc.text(EMPRESA.nombre.toUpperCase(), cx, 105, { align: 'center' })
+  }
+  doc.setDrawColor(63, 63, 70)
+  doc.setLineWidth(0.3)
+  doc.line(50, 150, PAGE_WIDTH - 50, 150)
   doc.setFont('helvetica', 'normal')
-  doc.setFontSize(10)
-  doc.text(revisionLabel(presupuesto.revision), right, cursorY, { align: 'right' })
-  cursorY += 6
-  doc.setFontSize(9)
-  doc.setTextColor(...MUTED)
-  const fechas = [`Fecha: ${formatDate(presupuesto.fecha) || '—'}`]
-  if (presupuesto.validoHasta) fechas.push(`Válido hasta: ${formatDate(presupuesto.validoHasta)}`)
-  doc.text(fechas.join('     '), MARGIN_X, cursorY)
-
-  // Datos del cliente.
-  cursorY += 8
-  const clienteLineas = [
-    cliente?.empresa,
-    cliente?.direccion,
-    [cliente?.telefono, cliente?.email].filter(Boolean).join(' · '),
-  ].filter((l): l is string => Boolean(l))
-  const boxHeight = 13 + clienteLineas.length * 4.5
-  doc.setFillColor(244, 244, 245)
-  doc.roundedRect(MARGIN_X, cursorY, PAGE_WIDTH - MARGIN_X * 2, boxHeight, 1.5, 1.5, 'F')
   doc.setFontSize(8)
-  doc.text('CLIENTE', MARGIN_X + 4, cursorY + 5)
-  doc.setTextColor(...INK)
+  doc.setTextColor(161, 161, 170)
+  doc.text('PRESUPUESTO', cx, 158, { align: 'center' })
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(10.5)
-  doc.text(cliente?.nombre || presupuesto.clienteNombre || '—', MARGIN_X + 4, cursorY + 10)
+  doc.setFontSize(22)
+  doc.setTextColor(255, 255, 255)
+  doc.text(codigo, cx, 170, { align: 'center' })
   doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9)
-  clienteLineas.forEach((linea, i) => doc.text(linea, MARGIN_X + 4, cursorY + 14.5 + i * 4.5))
-  cursorY += boxHeight + 8
+  doc.setFontSize(11)
+  doc.text(nombreCliente, cx, 181, { align: 'center' })
+  if (presupuesto.proyecto) {
+    doc.setFontSize(9)
+    doc.setTextColor(161, 161, 170)
+    doc.text(doc.splitTextToSize(presupuesto.proyecto.toUpperCase(), 120), cx, 189, { align: 'center' })
+  }
+  doc.setFontSize(8)
+  doc.text(formatDate(presupuesto.fecha) || '', cx, 255, { align: 'center' })
 
+  // Hoja de presupuesto: encabezado y banda con el código.
+  doc.addPage()
+  let cursorY = dibujarEncabezado(doc, logo) + 6
+  const bandaAlto = presupuesto.proyecto ? 24 : 16
+  doc.setFillColor(...INK)
+  doc.rect(MARGIN_X, cursorY, PAGE_WIDTH - MARGIN_X * 2, bandaAlto, 'F')
+  doc.setTextColor(255, 255, 255)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(15)
+  doc.text(codigo, MARGIN_X + 5, cursorY + 10)
+  doc.setFontSize(8)
+  doc.text(estadoLabel(presupuesto.estado).toUpperCase(), right - 5, cursorY + 9, { align: 'right' })
+  if (presupuesto.proyecto) {
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(161, 161, 170)
+    doc.text(presupuesto.proyecto.toUpperCase(), MARGIN_X + 5, cursorY + 18)
+  }
+  cursorY += bandaAlto + 6
+
+  // Datos del cliente, proyecto y presupuesto, en dos columnas.
+  const izquierda: [string, string][] = [
+    ['CLIENTE', [nombreCliente, cliente?.empresa].filter(Boolean).join('\n')],
+    ['PROYECTO', presupuesto.proyecto],
+    ['UBICACIÓN', presupuesto.ubicacion],
+    ['MONEDA', presupuesto.moneda === 'USD' ? 'US$ Dólares estadounidenses (USD)' : '$ Pesos argentinos (ARS)'],
+  ]
+  const derecha: [string, string][] = [
+    ['FECHA DE EMISIÓN', formatDate(presupuesto.fecha)],
+    ['VÁLIDO HASTA', formatDate(presupuesto.validoHasta)],
+    ['SUPERFICIE', presupuesto.superficie ? `${presupuesto.superficie.toLocaleString('es-AR')} m²` : ''],
+    ['N° PRESUPUESTO', codigo],
+  ]
+  const izq = izquierda.filter(([, v]) => v)
+  const der = derecha.filter(([, v]) => v)
+  const filas = Array.from({ length: Math.max(izq.length, der.length) }, (_, i) => [
+    izq[i]?.[0] ?? '',
+    izq[i]?.[1] ?? '',
+    der[i]?.[0] ?? '',
+    der[i]?.[1] ?? '',
+  ])
+  autoTable(doc, {
+    startY: cursorY,
+    margin: { left: MARGIN_X, right: MARGIN_X },
+    body: filas,
+    theme: 'grid',
+    styles: { fontSize: 9, textColor: INK, lineColor: [228, 228, 231], lineWidth: 0.2, cellPadding: 2.5 },
+    columnStyles: {
+      0: { cellWidth: 26, fontSize: 7, fontStyle: 'bold', textColor: MUTED },
+      1: { cellWidth: 60 },
+      2: { cellWidth: 26, fontSize: 7, fontStyle: 'bold', textColor: MUTED },
+    },
+  })
+  cursorY = doc.lastAutoTable.finalY + 6
+
+  if (presupuesto.descripcionTrabajo) {
+    const lineas = doc.splitTextToSize(presupuesto.descripcionTrabajo, PAGE_WIDTH - MARGIN_X * 2 - 10)
+    const alto = 12 + lineas.length * 4.5
+    if (cursorY + alto > PAGE_HEIGHT - 22) {
+      doc.addPage()
+      cursorY = 20
+    }
+    doc.setFillColor(...SOFT)
+    doc.rect(MARGIN_X, cursorY, PAGE_WIDTH - MARGIN_X * 2, alto, 'F')
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(7)
+    doc.setTextColor(...MUTED)
+    doc.text('DESCRIPCIÓN DEL TRABAJO', MARGIN_X + 5, cursorY + 6)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(9)
+    doc.setTextColor(...INK)
+    doc.text(lineas, MARGIN_X + 5, cursorY + 11.5)
+    cursorY += alto + 6
+  }
+
+  // Ítems: una sola tabla, con una banda negra por sección.
+  type Fila = string[] | { content: string; colSpan: number; styles: Record<string, unknown> }[]
+  const body: Fila[] = []
   for (const seccion of presupuesto.secciones) {
     if (seccion.titulo) {
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(11)
-      doc.text(seccion.titulo, MARGIN_X, cursorY)
-      doc.setFont('helvetica', 'normal')
-      cursorY += 4
+      body.push([
+        {
+          content: seccion.titulo.toUpperCase(),
+          colSpan: 5,
+          styles: { fillColor: INK, textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5 },
+        },
+      ])
     }
-
-    autoTable(doc, {
-      startY: cursorY,
-      margin: { left: MARGIN_X, right: MARGIN_X, bottom: 22 },
-      head: [['Descripción', 'Cantidad', 'Precio unit.', 'Subtotal']],
-      body: seccion.items.map((item) => [
+    for (const item of seccion.items) {
+      body.push([
         item.descripcion || '—',
         String(item.cantidad),
+        item.unidad,
         money(item.precioUnitario),
         money(item.cantidad * item.precioUnitario),
-      ]),
-      foot: [['', '', 'Subtotal', money(calcularSubtotalSeccion(seccion))]],
-      styles: { fontSize: 9 },
-      headStyles: { fillColor: INK },
-      footStyles: { fillColor: [244, 244, 245], textColor: INK },
-      didParseCell: alinearDerecha([1, 2, 3]),
-    })
-
-    cursorY = doc.lastAutoTable.finalY + 8
+      ])
+    }
   }
+  autoTable(doc, {
+    startY: cursorY,
+    margin: { left: MARGIN_X, right: MARGIN_X, bottom: 22 },
+    head: [['Descripción', 'Cant.', 'Unidad', 'P. unitario', 'Total']],
+    body,
+    foot: presupuesto.secciones.length > 1 ? [['', '', '', 'Subtotal', money(calcularTotalPresupuesto(presupuesto.secciones))]] : undefined,
+    styles: { fontSize: 9, textColor: INK },
+    headStyles: { fillColor: INK, textColor: [255, 255, 255], fontSize: 8 },
+    footStyles: { fillColor: SOFT, textColor: INK },
+    columnStyles: { 1: { cellWidth: 18 }, 2: { cellWidth: 20 }, 3: { cellWidth: 32 }, 4: { cellWidth: 34 } },
+    didParseCell: alinearDerecha([1, 3, 4]),
+  })
+  cursorY = doc.lastAutoTable.finalY + 8
 
   // Total destacado.
   if (cursorY > PAGE_HEIGHT - 40) {
@@ -204,7 +291,7 @@ export async function generarPresupuestoPdf(presupuesto: PresupuestoVersion): Pr
     doc.text(lines, MARGIN_X, cursorY)
   }
 
-  dibujarPie(doc)
+  dibujarPie(doc, 2)
 
-  doc.save(`presupuesto-${presupuesto.numero}-rev${presupuesto.revision}.pdf`)
+  doc.save(`${codigo}.pdf`)
 }
