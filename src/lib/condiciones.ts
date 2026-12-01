@@ -8,10 +8,11 @@ export function textoActualizacion(presupuesto: Pick<PresupuestoVersion, 'moneda
   }
   if (actualizaPorCac(presupuesto)) {
     return (
-      `Montos expresados en pesos a valores de ${formatMes(presupuesto.mesBaseCac)}. ` +
-      'Los saldos pendientes se actualizarán al momento de cada pago según la variación del Índice CAC ' +
-      '(Cámara Argentina de la Construcción, nivel general) entre el mes base y el último índice publicado. ' +
-      'Los montos ya abonados no se actualizan.'
+      'El presente presupuesto se encuentra sujeto a reajuste de precios de acuerdo con la variación del ' +
+      'Índice del Costo de la Construcción (CAC) publicado por la Cámara Argentina de la Construcción. ' +
+      'La actualización se calculará utilizando como base el índice correspondiente al mes de ' +
+      `${formatMes(presupuesto.mesBaseCac).toUpperCase()}, aplicándose la diferencia porcentual al momento de ` +
+      'cada certificación o pago parcial. Los montos ya abonados no se actualizan.'
     )
   }
   return 'Montos expresados en pesos argentinos.'

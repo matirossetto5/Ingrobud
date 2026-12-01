@@ -3,9 +3,11 @@ import { usePresupuestos } from '@/hooks/usePresupuestos'
 import { usePagos } from '@/hooks/usePagos'
 import { useIndicesCac } from '@/hooks/useIndicesCac'
 import { calcularResumenCobros, saldoActualizado, saldoPendiente, sumarPorMoneda } from '@/lib/cobros'
+import { calcularAlertas } from '@/lib/alertas'
+import { AlertTriangle } from 'lucide-react'
 import { MontosPorMoneda } from '@/components/MontosPorMoneda'
 import { formatCurrency, formatDate } from '@/lib/utils'
-import { estadoBadgeVariant, estadoLabel } from '@/types/presupuesto'
+import { estadoBadgeVariant, estadoLabel, codigoPresupuesto } from '@/types/presupuesto'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 
@@ -37,6 +39,7 @@ export function DashboardPage() {
     .slice(0, 5)
 
   const ultimosPagos = (pagos ?? []).slice(0, 5)
+  const alertas = calcularAlertas(presupuestos ?? [], pagos ?? [], indices ?? [], ahora.toISOString().slice(0, 10))
 
   return (
     <div className="flex flex-col gap-6">
@@ -44,6 +47,24 @@ export function DashboardPage() {
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="text-muted-foreground">Resumen de caja, presupuestos y cobros pendientes.</p>
       </div>
+      {alertas.length > 0 && (
+        <Card className="border-amber-300 bg-amber-50 text-amber-950">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <AlertTriangle className="h-4 w-4" />
+              Requiere atención ({alertas.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-1">
+            {alertas.map((a) => (
+              <Link key={a.id} to={a.to} className="rounded-md px-2 py-1.5 text-sm hover:bg-amber-100">
+                <span className="font-medium">{a.titulo}</span>
+                <span className="block text-xs opacity-80">{a.detalle}</span>
+              </Link>
+            ))}
+          </CardContent>
+        </Card>
+      )}
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader>
@@ -88,7 +109,7 @@ export function DashboardPage() {
                   className="flex items-center justify-between rounded-md px-2 py-1.5 text-sm hover:bg-muted"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-medium">N° {r.presupuesto.numero}</span>
+                    <span className="font-medium">{codigoPresupuesto(r.presupuesto.numero)}</span>
                     <span className="text-muted-foreground">{r.presupuesto.clienteNombre}</span>
                   </div>
                   <span className="font-medium">{formatCurrency(saldoActualizado(r, indices ?? []).monto, r.moneda)}</span>
@@ -135,7 +156,7 @@ export function DashboardPage() {
                 className="flex items-center justify-between rounded-md px-2 py-1.5 text-sm hover:bg-muted"
               >
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">N° {presupuesto.numero}</span>
+                  <span className="font-medium">{codigoPresupuesto(presupuesto.numero)}</span>
                   <span className="text-muted-foreground">{presupuesto.clienteNombre}</span>
                 </div>
                 <Badge variant={estadoBadgeVariant(presupuesto.estado)}>{estadoLabel(presupuesto.estado)}</Badge>

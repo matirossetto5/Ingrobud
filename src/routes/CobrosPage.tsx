@@ -14,7 +14,7 @@ import {
   type ResumenCobro,
 } from '@/lib/cobros'
 import { metodoLabel } from '@/types/pago'
-import { estadoLabel } from '@/types/presupuesto'
+import { estadoLabel, codigoPresupuesto } from '@/types/presupuesto'
 import { formatCurrency, formatDate, formatMes } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -109,7 +109,7 @@ export function CobrosPage() {
                   <TableRow key={r.presupuesto.id}>
                     <TableCell className="font-medium">
                       <Link to={`/presupuestos/${r.presupuesto.id}`} className="hover:underline">
-                        {r.presupuesto.numero}
+                        {codigoPresupuesto(r.presupuesto.numero)}
                       </Link>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{r.presupuesto.clienteNombre || '—'}</TableCell>
@@ -189,7 +189,7 @@ export function CobrosPage() {
                       </TableCell>
                       <TableCell>{pago.clienteNombre || '—'}</TableCell>
                       <TableCell className="text-muted-foreground">
-                        N° {presupuesto?.numero ?? '—'}
+                        {presupuesto ? codigoPresupuesto(presupuesto.numero) : '—'}
                         {presupuesto && <span className="block text-xs">{etapaDePago(pago, presupuesto)}</span>}
                       </TableCell>
                       <TableCell className="text-muted-foreground">{metodoLabel(pago.metodo)}</TableCell>

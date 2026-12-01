@@ -19,11 +19,15 @@ export interface EtapaPago {
   id: string
   descripcion: string
   porcentaje: number
+  /** Fecha (`YYYY-MM-DD`) en que se entregó el trabajo de la etapa y pasa a ser cobrable; '' si todavía no. */
+  entregadaEl: string
 }
 
 export interface PresupuestoItem {
   id: string
   descripcion: string
+  /** Unidad de la cantidad (m², u., gl., hs…). Opcional. */
+  unidad: string
   cantidad: number
   precioUnitario: number
 }
@@ -43,7 +47,15 @@ export interface Presupuesto {
   validoHasta: string
   estado: EstadoPresupuesto
   secciones: PresupuestoSeccion[]
+  /** Datos del proyecto (opcionales): se muestran en el PDF. */
+  proyecto: string
+  ubicacion: string
+  /** Superficie en m² (0 si no aplica). */
+  superficie: number
+  descripcionTrabajo: string
   notas: string
+  /** Observaciones / alcance: qué incluye y qué no. Una línea por punto; cambian según el presupuesto. */
+  observaciones: string[]
   moneda: Moneda
   /** Mes base de la cotización (`YYYY-MM`) para actualizar por índice CAC. Solo aplica en pesos. */
   mesBaseCac: string
@@ -70,7 +82,12 @@ export interface PresupuestoRevision {
   validoHasta: string
   estado: EstadoPresupuesto
   secciones: PresupuestoSeccion[]
+  proyecto: string
+  ubicacion: string
+  superficie: number
+  descripcionTrabajo: string
   notas: string
+  observaciones: string[]
   moneda: Moneda
   mesBaseCac: string
   etapasPago: EtapaPago[]
@@ -89,22 +106,56 @@ export type PresupuestoVersion = Pick<
   | 'validoHasta'
   | 'estado'
   | 'secciones'
+  | 'proyecto'
+  | 'ubicacion'
+  | 'superficie'
+  | 'descripcionTrabajo'
   | 'notas'
+  | 'observaciones'
   | 'moneda'
   | 'mesBaseCac'
   | 'etapasPago'
 >
+
+/** Servicio frecuente del catálogo: se agrega como ítem a un presupuesto y después se ajusta ahí. */
+export interface CatalogoItem {
+  id: string
+  descripcion: string
+  unidad: string
+  /** Precio de referencia (sin moneda: se ajusta en cada presupuesto). */
+  precioUnitario: number
+}
+
+/** Observaciones de uso frecuente: se agregan con un clic y se pueden editar en cada presupuesto. */
+export const OBSERVACIONES_SUGERIDAS: string[] = [
+  'Incluye memoria de cálculo y/o informes.',
+  'Incluye planillas de cómputos de materiales.',
+  'La documentación es entregada en formato .PDF y/o .DWG.',
+  'Incluye diseño y/o cálculo de escaleras y pasarelas.',
+  'No se contemplan visitas a obra o mediciones.',
+  'No incluye presentaciones en entidades o colegios.',
+  'No incluye estudios de suelos. Deberá ser provisto antes de comenzar las tareas.',
+]
+
+/**
+ * Código del presupuesto: `PP-001` para la versión original y `PP-001-R2` desde la revisión 1.
+ * Sin revisión, es el código base que identifica al presupuesto en toda la app.
+ */
+export function codigoPresupuesto(numero: number, revision = 0): string {
+  const base = `PP-${String(numero).padStart(3, '0')}`
+  return revision > 0 ? `${base}-R${revision}` : base
+}
 
 export function revisionLabel(revision: number): string {
   return `Rev. ${revision}`
 }
 
 export function nuevoItem(): PresupuestoItem {
-  return { id: crypto.randomUUID(), descripcion: '', cantidad: 1, precioUnitario: 0 }
+  return { id: crypto.randomUUID(), descripcion: '', unidad: '', cantidad: 1, precioUnitario: 0 }
 }
 
 export function nuevaEtapa(descripcion = '', porcentaje = 0): EtapaPago {
-  return { id: crypto.randomUUID(), descripcion, porcentaje }
+  return { id: crypto.randomUUID(), descripcion, porcentaje, entregadaEl: '' }
 }
 
 /** Mes anterior a la fecha dada (`YYYY-MM-DD` o `YYYY-MM`), en formato `YYYY-MM`. */
@@ -126,7 +177,12 @@ export function emptyPresupuestoInput(): PresupuestoInput {
     validoHasta: '',
     estado: 'borrador',
     secciones: [nuevaSeccion()],
+    proyecto: '',
+    ubicacion: '',
+    superficie: 0,
+    descripcionTrabajo: '',
     notas: '',
+    observaciones: [],
     moneda: 'ARS',
     // Se carga a mano: es el mes al que corresponden los precios cotizados.
     mesBaseCac: '',

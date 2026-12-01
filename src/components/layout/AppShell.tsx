@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { LayoutDashboard, Users, FileText, Wallet, TrendingUp, LogOut, Download, WifiOff } from 'lucide-react'
+import { LayoutDashboard, Users, FileText, Wallet, TrendingUp, Settings, LogOut, Download, WifiOff } from 'lucide-react'
 import { useAuthStore } from '@/store/auth'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
@@ -12,6 +12,7 @@ const navItems = [
   { to: '/presupuestos', label: 'Presupuestos', icon: FileText },
   { to: '/cobros', label: 'Cobros', icon: Wallet },
   { to: '/indices', label: 'Índices CAC', shortLabel: 'Índices', icon: TrendingUp },
+  { to: '/configuracion', label: 'Configuración', shortLabel: 'Config.', icon: Settings },
 ]
 
 export function AppShell() {

@@ -22,7 +22,7 @@ npm install
 ### 2. Crear el proyecto de Firebase
 
 1. Andá a [console.firebase.google.com](https://console.firebase.google.com) y creá un proyecto nuevo (ej. `ingroma`).
-2. **Authentication** → Sign-in method → habilitá **Email/contraseña**. Luego, en la pestaña Users, creá manualmente tu usuario admin (tu email y una contraseña). No hay alta de usuarios pública: el acceso es solo para vos.
+2. **Authentication** → Sign-in method → habilitá **Email/contraseña**. Luego, en la pestaña Users, creá manualmente el usuario admin `matirossetto@msn.com` con su contraseña. Es el único método de acceso: la app y las reglas de Firestore/Storage rechazan cualquier otro usuario (el email está en `src/store/auth.ts`, `firestore.rules` y `storage.rules`). No hay alta de usuarios pública.
 3. **Firestore Database** → creá la base en modo producción (las reglas ya están en `firestore.rules`).
 4. **Storage** → activalo (las reglas ya están en `storage.rules`).
 5. **Configuración del proyecto** (ícono de engranaje) → **Tus apps** → agregá una app **Web** → copiá el objeto de configuración (`apiKey`, `authDomain`, etc.).
@@ -166,8 +166,37 @@ repo hasta que estés conforme.
   la ficha del cliente
 - Cada pago guarda los valores de índice usados, así el recibo no cambia si después se corrige la tabla
 
-**Próximas fases**
-- Fase 11: Deploy
+**Fase 11: Observaciones, configuración y PDF** ✅
+- Observaciones (alcance) editables por presupuesto; las frecuentes se administran en **Configuración**
+  (`config/presupuestos`)
+- Proyecto, ubicación, superficie, descripción del trabajo y unidad por ítem; PDF con portada
+- Codificación: `PP-001` (original) y `PP-001-R2` desde la revisión 1. El número sale de
+  `counters/presupuestos`; para reiniciar la numeración hay que borrar ese documento (y los presupuestos de prueba)
+
+**Fase 12: Duplicar, catálogo y seguimiento** ✅
+- "Duplicar" en el detalle del presupuesto: abre el formulario con el contenido copiado (sin consumir número hasta guardar)
+- Catálogo de servicios en **Configuración** (`config/presupuestos.catalogo`), que se agrega como ítem en cada sección
+- Dashboard "Requiere atención" (`src/lib/alertas.ts`): enviados sin respuesta (7 días) o con validez vencida,
+  aprobados con saldo sin cobros hace 30 días y falta del índice CAC del mes anterior
+
+**Fase 13: Etapa entregada** ✅
+- Cada etapa del plan de pagos se marca como **entregada** (con fecha editable) en la Cobranza del presupuesto.
+  Es seguimiento: no genera revisión y se guarda en `etapasPago[].entregadaEl`
+- Alerta en el dashboard por cada etapa entregada con saldo sin cobrar; reemplaza el aviso genérico de "30 días
+  sin cobros" para ese presupuesto
+
+**Fase 14: Compartir y copia de seguridad** ✅
+- "Compartir" en el detalle del presupuesto: abre el menú del celular (WhatsApp, mail…) con el PDF adjunto;
+  donde el navegador no puede compartir archivos (PC), lo descarga
+- Configuración → Copia de seguridad: copia completa en JSON (con revisiones, índices, config y contadores) y
+  CSV de clientes, presupuestos y pagos para Excel (`;` como separador, decimales con coma)
+- Los PDF se generan comprimidos y el logo de la portada se recorta y achica (pesan decenas de KB)
+
+**Prueba de punta a punta** ✅ (contra los emuladores de Firebase): login, configuración, índices CAC, cliente,
+presupuesto (catálogo, observaciones, CAC), PDF, duplicar, aprobar, etapa entregada, alerta, pago con CAC y recibo,
+revisión, copia de seguridad y reglas de seguridad (otro usuario y sin sesión: rechazados)
+
+**Fase 16: Deploy** ✅
 
 ## Despliegue
 

@@ -8,6 +8,7 @@ import { PresupuestoFormPage } from '@/routes/PresupuestoFormPage'
 import { PresupuestoDetailPage } from '@/routes/PresupuestoDetailPage'
 import { PresupuestoRevisionPage } from '@/routes/PresupuestoRevisionPage'
 import { CobrosPage } from '@/routes/CobrosPage'
+import { ConfiguracionPage } from '@/routes/ConfiguracionPage'
 import { IndicesPage } from '@/routes/IndicesPage'
 import { AppShell } from '@/components/layout/AppShell'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
@@ -36,6 +37,7 @@ function App() {
           <Route path="/presupuestos/:id/revisiones/:revision" element={<PresupuestoRevisionPage />} />
           <Route path="/cobros" element={<CobrosPage />} />
           <Route path="/indices" element={<IndicesPage />} />
+          <Route path="/configuracion" element={<ConfiguracionPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

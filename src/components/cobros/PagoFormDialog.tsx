@@ -4,7 +4,7 @@ import { useCreatePago } from '@/hooks/usePagos'
 import { useIndicesCac } from '@/hooks/useIndicesCac'
 import { calcularActualizacion } from '@/lib/indicesCac'
 import { calcularResumenCobros, calcularResumenEtapas } from '@/lib/cobros'
-import { actualizaPorCac, type Presupuesto } from '@/types/presupuesto'
+import { actualizaPorCac, type Presupuesto, codigoPresupuesto } from '@/types/presupuesto'
 import { METODOS_PAGO, type MetodoPago, type Pago, type PagoInput } from '@/types/pago'
 import { generarReciboPdf } from '@/lib/reciboPdf'
 import { formatCurrency, formatMes } from '@/lib/utils'
@@ -44,7 +44,7 @@ export function PagoFormDialog({
         <DialogHeader>
           <DialogTitle>Registrar pago</DialogTitle>
           <DialogDescription>
-            {presupuesto ? `Presupuesto N° ${presupuesto.numero} — ${presupuesto.clienteNombre}` : ''}
+            {presupuesto ? `Presupuesto ${codigoPresupuesto(presupuesto.numero)} — ${presupuesto.clienteNombre}` : ''}
           </DialogDescription>
         </DialogHeader>
         {/* Se monta al abrir, así el estado arranca de cero en cada apertura. */}

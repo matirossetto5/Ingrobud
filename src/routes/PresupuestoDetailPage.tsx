@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Eye, FileDown, GitBranchPlus, Pencil } from 'lucide-react'
+import { ArrowLeft, Eye, Copy, FileDown, Share2, GitBranchPlus, Pencil } from 'lucide-react'
 import { useCrearRevision, usePresupuesto, useRevisiones } from '@/hooks/usePresupuestos'
 import {
   calcularTotalPresupuesto,
@@ -8,9 +8,8 @@ import {
   estadoLabel,
   revisionLabel,
   type Presupuesto,
-  type PresupuestoVersion,
-} from '@/types/presupuesto'
-import { generarPresupuestoPdf } from '@/lib/presupuestoPdf'
+  type PresupuestoVersion, codigoPresupuesto } from '@/types/presupuesto'
+import { compartirPresupuestoPdf, generarPresupuestoPdf } from '@/lib/presupuestoPdf'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -52,7 +51,7 @@ export function PresupuestoDetailPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold">Presupuesto N° {presupuesto.numero}</h1>
+            <h1 className="text-2xl font-semibold">Presupuesto {codigoPresupuesto(presupuesto.numero)}</h1>
             <Badge>{revisionLabel(presupuesto.revision)}</Badge>
             <Badge variant={estadoBadgeVariant(presupuesto.estado)}>{estadoLabel(presupuesto.estado)}</Badge>
           </div>
@@ -80,6 +79,10 @@ export function PresupuestoDetailPage() {
               Editar
             </Link>
           </Button>
+          <Button variant="outline" onClick={() => navigate(`/presupuestos/nuevo?copiar=${presupuesto.id}`)}>
+            <Copy className="h-4 w-4" />
+            Duplicar
+          </Button>
           <Button variant={yaPresentado ? 'default' : 'outline'} onClick={() => setRevisionDialogOpen(true)}>
             <GitBranchPlus className="h-4 w-4" />
             Nueva revisión
@@ -87,6 +90,10 @@ export function PresupuestoDetailPage() {
           <Button variant={yaPresentado ? 'outline' : 'default'} onClick={() => generarPresupuestoPdf(presupuesto)}>
             <FileDown className="h-4 w-4" />
             Descargar PDF
+          </Button>
+          <Button variant="outline" onClick={() => compartirPresupuestoPdf(presupuesto)}>
+            <Share2 className="h-4 w-4" />
+            Compartir
           </Button>
         </div>
       </div>

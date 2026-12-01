@@ -14,7 +14,7 @@ import {
   type DocumentSnapshot,
 } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
-import type { Presupuesto, PresupuestoInput, PresupuestoRevision } from '@/types/presupuesto'
+import type { EtapaPago, Presupuesto, PresupuestoInput, PresupuestoRevision } from '@/types/presupuesto'
 
 const COLLECTION = 'presupuestos'
 const REVISIONES = 'revisiones'
@@ -22,6 +22,16 @@ const REVISIONES = 'revisiones'
 function requireDb() {
   if (!db) throw new Error('Firebase no está configurado.')
   return db
+}
+
+/** Presupuestos anteriores no tienen la marca de entrega en sus etapas. */
+function etapasFromData(etapas: Partial<EtapaPago>[] | undefined): EtapaPago[] {
+  return (etapas ?? []).map((e) => ({
+    id: e.id ?? '',
+    descripcion: e.descripcion ?? '',
+    porcentaje: e.porcentaje ?? 0,
+    entregadaEl: e.entregadaEl ?? '',
+  }))
 }
 
 function fromDoc(snap: DocumentSnapshot<DocumentData>): Presupuesto {
@@ -37,9 +47,14 @@ function fromDoc(snap: DocumentSnapshot<DocumentData>): Presupuesto {
     estado: data.estado ?? 'borrador',
     secciones: data.secciones ?? [],
     notas: data.notas ?? '',
+    proyecto: data.proyecto ?? '',
+    ubicacion: data.ubicacion ?? '',
+    superficie: data.superficie ?? 0,
+    descripcionTrabajo: data.descripcionTrabajo ?? '',
+    observaciones: data.observaciones ?? [],
     moneda: data.moneda ?? 'ARS',
     mesBaseCac: data.mesBaseCac ?? '',
-    etapasPago: data.etapasPago ?? [],
+    etapasPago: etapasFromData(data.etapasPago),
     revision: data.revision ?? 0,
     motivoRevision: data.motivoRevision ?? '',
     createdAt: data.createdAt?.toMillis?.() ?? 0,
@@ -59,9 +74,14 @@ function revisionFromDoc(snap: DocumentSnapshot<DocumentData>): PresupuestoRevis
     estado: data.estado ?? 'borrador',
     secciones: data.secciones ?? [],
     notas: data.notas ?? '',
+    proyecto: data.proyecto ?? '',
+    ubicacion: data.ubicacion ?? '',
+    superficie: data.superficie ?? 0,
+    descripcionTrabajo: data.descripcionTrabajo ?? '',
+    observaciones: data.observaciones ?? [],
     moneda: data.moneda ?? 'ARS',
     mesBaseCac: data.mesBaseCac ?? '',
-    etapasPago: data.etapasPago ?? [],
+    etapasPago: etapasFromData(data.etapasPago),
     archivadaEn: data.archivadaEn?.toMillis?.() ?? 0,
   }
 }
@@ -101,6 +121,12 @@ export async function createPresupuesto(input: PresupuestoInput): Promise<string
   return ref.id
 }
 
+/** Marca (o desmarca con '') la entrega de una etapa. Es seguimiento de obra, no cambia el presupuesto: no genera revisión. */
+export async function marcarEtapaEntregada(presupuesto: Presupuesto, etapaId: string, fecha: string): Promise<void> {
+  const etapasPago = presupuesto.etapasPago.map((e) => (e.id === etapaId ? { ...e, entregadaEl: fecha } : e))
+  await updateDoc(doc(requireDb(), COLLECTION, presupuesto.id), { etapasPago })
+}
+
 export async function updatePresupuesto(id: string, input: PresupuestoInput): Promise<void> {
   await updateDoc(doc(requireDb(), COLLECTION, id), {
     ...input,
@@ -125,6 +151,11 @@ export async function crearRevision(presupuesto: Presupuesto, motivo: string): P
     estado: presupuesto.estado,
     secciones: presupuesto.secciones,
     notas: presupuesto.notas,
+    proyecto: presupuesto.proyecto,
+    ubicacion: presupuesto.ubicacion,
+    superficie: presupuesto.superficie,
+    descripcionTrabajo: presupuesto.descripcionTrabajo,
+    observaciones: presupuesto.observaciones,
     moneda: presupuesto.moneda,
     mesBaseCac: presupuesto.mesBaseCac,
     etapasPago: presupuesto.etapasPago,

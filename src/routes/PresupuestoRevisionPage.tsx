@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, FileDown } from 'lucide-react'
 import { usePresupuesto, useRevision } from '@/hooks/usePresupuestos'
-import { estadoBadgeVariant, estadoLabel, revisionLabel, type PresupuestoVersion } from '@/types/presupuesto'
+import { estadoBadgeVariant, estadoLabel, revisionLabel, type PresupuestoVersion, codigoPresupuesto } from '@/types/presupuesto'
 import { generarPresupuestoPdf } from '@/lib/presupuestoPdf'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -38,7 +38,7 @@ export function PresupuestoRevisionPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold">Presupuesto N° {presupuesto.numero}</h1>
+            <h1 className="text-2xl font-semibold">Presupuesto {codigoPresupuesto(presupuesto.numero)}</h1>
             <Badge>{revisionLabel(revision.revision)}</Badge>
             <Badge variant={estadoBadgeVariant(revision.estado)}>{estadoLabel(revision.estado)}</Badge>
           </div>

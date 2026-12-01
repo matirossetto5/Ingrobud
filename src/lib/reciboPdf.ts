@@ -1,4 +1,4 @@
-import { calcularTotalPresupuesto, revisionLabel, type Presupuesto } from '@/types/presupuesto'
+import { calcularTotalPresupuesto, type Presupuesto, codigoPresupuesto } from '@/types/presupuesto'
 import { metodoLabel, type Pago } from '@/types/pago'
 import { getCliente } from '@/lib/clientes'
 import { asignarNumeroRecibo } from '@/lib/pagos'
@@ -58,7 +58,7 @@ export async function generarReciboPdf({
     pago.clienteId ? getCliente(pago.clienteId).catch(() => null) : Promise.resolve(null),
     necesitaIndices ? getIndicesCac().catch(() => []) : Promise.resolve([]),
   ])
-  const doc = new jsPDF() as JsPdfWithAutoTable
+  const doc = new jsPDF({ compress: true }) as JsPdfWithAutoTable
   const money = (value: number) => formatCurrency(value, pago.moneda)
   const ancho = PAGE_WIDTH - MARGIN_X * 2
 
@@ -124,7 +124,7 @@ export async function generarReciboPdf({
   doc.setFontSize(10)
   const etapa = presupuesto?.etapasPago.find((e) => e.id === pago.etapaId)
   const concepto = presupuesto
-    ? `${etapa ? `Etapa "${etapa.descripcion || 'sin nombre'}" (${formatPorcentaje(etapa.porcentaje)})` : `Pago ${etapaDePago(pago, presupuesto).toLowerCase()}`} del presupuesto N° ${presupuesto.numero} — ${revisionLabel(presupuesto.revision)}.`
+    ? `${etapa ? `Etapa "${etapa.descripcion || 'sin nombre'}" (${formatPorcentaje(etapa.porcentaje)})` : `Pago ${etapaDePago(pago, presupuesto).toLowerCase()}`} del presupuesto ${codigoPresupuesto(presupuesto.numero, presupuesto.revision)}.`
     : 'Pago a cuenta.'
   const conceptoLineas = doc.splitTextToSize(concepto, ancho)
   doc.text(conceptoLineas, MARGIN_X, cursorY)

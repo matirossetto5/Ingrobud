@@ -7,6 +7,7 @@ import {
   getPresupuestos,
   getRevision,
   getRevisiones,
+  marcarEtapaEntregada,
   updatePresupuesto,
 } from '@/lib/presupuestos'
 import type { Presupuesto, PresupuestoInput } from '@/types/presupuesto'
@@ -78,6 +79,18 @@ export function useCrearRevision() {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: presupuestosKey })
       queryClient.invalidateQueries({ queryKey: presupuestoKey(variables.presupuesto.id) })
+    },
+  })
+}
+
+export function useMarcarEtapaEntregada() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ presupuesto, etapaId, fecha }: { presupuesto: Presupuesto; etapaId: string; fecha: string }) =>
+      marcarEtapaEntregada(presupuesto, etapaId, fecha),
+    onSuccess: (_data, { presupuesto }) => {
+      queryClient.invalidateQueries({ queryKey: presupuestosKey })
+      queryClient.invalidateQueries({ queryKey: presupuestoKey(presupuesto.id) })
     },
   })
 }

@@ -29,6 +29,37 @@ export function PresupuestoContenido({ presupuesto }: { presupuesto: Presupuesto
         </CardContent>
       </Card>
 
+      {(presupuesto.proyecto || presupuesto.ubicacion || presupuesto.superficie > 0 || presupuesto.descripcionTrabajo) && (
+        <Card>
+          <CardContent className="grid gap-4 p-6 sm:grid-cols-3">
+            {presupuesto.proyecto && (
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Proyecto</p>
+                <p>{presupuesto.proyecto}</p>
+              </div>
+            )}
+            {presupuesto.ubicacion && (
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Ubicación</p>
+                <p>{presupuesto.ubicacion}</p>
+              </div>
+            )}
+            {presupuesto.superficie > 0 && (
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Superficie</p>
+                <p>{presupuesto.superficie.toLocaleString('es-AR')} m²</p>
+              </div>
+            )}
+            {presupuesto.descripcionTrabajo && (
+              <div className="sm:col-span-3">
+                <p className="text-xs font-medium text-muted-foreground">Descripción del trabajo</p>
+                <p className="whitespace-pre-wrap">{presupuesto.descripcionTrabajo}</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       <div className="flex flex-col gap-4">
         {presupuesto.secciones.map((seccion) => (
           <Card key={seccion.id}>
@@ -49,7 +80,9 @@ export function PresupuestoContenido({ presupuesto }: { presupuesto: Presupuesto
                   {seccion.items.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell>{item.descripcion || '—'}</TableCell>
-                      <TableCell className="text-right">{item.cantidad}</TableCell>
+                      <TableCell className="text-right">
+                        {item.cantidad} {item.unidad}
+                      </TableCell>
                       <TableCell className="text-right">{money(item.precioUnitario)}</TableCell>
                       <TableCell className="text-right">{money(item.cantidad * item.precioUnitario)}</TableCell>
                     </TableRow>
@@ -94,6 +127,21 @@ export function PresupuestoContenido({ presupuesto }: { presupuesto: Presupuesto
           <p className="px-6 pb-6 text-sm text-muted-foreground">{textoActualizacion(presupuesto)}</p>
         </CardContent>
       </Card>
+
+      {presupuesto.observaciones.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Observaciones</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="list-disc space-y-1 pl-9 pr-6 text-sm text-muted-foreground">
+              {presupuesto.observaciones.map((o, i) => (
+                <li key={i}>{o}</li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       {presupuesto.notas && (
         <Card>

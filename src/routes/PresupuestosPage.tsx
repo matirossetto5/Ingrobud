@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Plus, FileDown, Pencil, Trash2, Eye } from 'lucide-react'
 import { usePresupuestos, useDeletePresupuesto } from '@/hooks/usePresupuestos'
-import { calcularTotalPresupuesto, estadoBadgeVariant, estadoLabel, revisionLabel } from '@/types/presupuesto'
+import { calcularTotalPresupuesto, estadoBadgeVariant, estadoLabel, revisionLabel, codigoPresupuesto } from '@/types/presupuesto'
 import type { Presupuesto } from '@/types/presupuesto'
 import { generarPresupuestoPdf } from '@/lib/presupuestoPdf'
 import { formatCurrency, formatDate } from '@/lib/utils'
@@ -15,7 +15,7 @@ export function PresupuestosPage() {
   const deletePresupuesto = useDeletePresupuesto()
 
   async function handleDelete(presupuesto: Presupuesto) {
-    if (!window.confirm(`¿Eliminar el presupuesto N° ${presupuesto.numero}? Esta acción no se puede deshacer.`)) return
+    if (!window.confirm(`¿Eliminar el presupuesto ${codigoPresupuesto(presupuesto.numero)}? Esta acción no se puede deshacer.`)) return
     await deletePresupuesto.mutateAsync(presupuesto.id)
   }
 
@@ -67,7 +67,7 @@ export function PresupuestosPage() {
               {presupuestos.map((presupuesto) => (
                 <TableRow key={presupuesto.id}>
                   <TableCell className="font-medium whitespace-nowrap">
-                    {presupuesto.numero}
+                    {codigoPresupuesto(presupuesto.numero)}
                     {presupuesto.revision > 0 && (
                       <span className="ml-2 text-xs font-normal text-muted-foreground">
                         {revisionLabel(presupuesto.revision)}
