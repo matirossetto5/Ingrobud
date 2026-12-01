@@ -192,7 +192,11 @@ repo hasta que estés conforme.
   CSV de clientes, presupuestos y pagos para Excel (`;` como separador, decimales con coma)
 - Los PDF se generan comprimidos y el logo de la portada se recorta y achica (pesan decenas de KB)
 
-**Fase 15: Deploy** ✅
+**Prueba de punta a punta** ✅ (contra los emuladores de Firebase): login, configuración, índices CAC, cliente,
+presupuesto (catálogo, observaciones, CAC), PDF, duplicar, aprobar, etapa entregada, alerta, pago con CAC y recibo,
+revisión, copia de seguridad y reglas de seguridad (otro usuario y sin sesión: rechazados)
+
+**Fase 16: Deploy** ✅
 
 ## Despliegue
 

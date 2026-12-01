@@ -23,6 +23,11 @@ function diasEntre(desde: string, hasta: string): number {
   return Math.floor((Date.parse(hasta) - Date.parse(desde)) / DIA_MS)
 }
 
+function cuando(desde: string, hoy: string): string {
+  const dias = Math.max(diasEntre(desde, hoy), 0)
+  return dias === 0 ? 'hoy' : dias === 1 ? 'ayer' : `hace ${dias} días`
+}
+
 export function calcularAlertas(
   presupuestos: Presupuesto[],
   pagos: Pago[],
@@ -64,7 +69,7 @@ export function calcularAlertas(
         id: `entrega-${r.presupuesto.id}-${etapa.id}`,
         tipo: 'cobro',
         titulo: `${r.presupuesto.clienteNombre || 'Presupuesto'}: cobrar "${etapa.descripcion || 'etapa'}"`,
-        detalle: `Entregada hace ${Math.max(diasEntre(etapa.entregadaEl, hoy), 0)} días y quedan ${formatCurrency(pendiente, r.moneda)} (a valores base) sin cobrar.`,
+        detalle: `Entregada ${cuando(etapa.entregadaEl, hoy)} y quedan ${formatCurrency(pendiente, r.moneda)} (a valores base) sin cobrar.`,
         to: `/presupuestos/${r.presupuesto.id}`,
       })
     }

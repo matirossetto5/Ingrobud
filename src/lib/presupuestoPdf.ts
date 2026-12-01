@@ -122,6 +122,10 @@ async function construirPdf(presupuesto: PresupuestoVersion): Promise<{ doc: JsP
       1: { cellWidth: 60 },
       2: { cellWidth: 26, fontSize: 7, fontStyle: 'bold', textColor: MUTED },
     },
+    // Las celdas sin dato (columnas de distinto largo) quedan sin borde, no como cajas vacías.
+    didParseCell: (data) => {
+      if (data.section === 'body' && !data.cell.raw) data.cell.styles.lineWidth = 0
+    },
   })
   cursorY = doc.lastAutoTable.finalY + 6
 
