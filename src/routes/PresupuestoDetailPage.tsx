@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Eye, Copy, FileDown, Share2, GitBranchPlus, Pencil } from 'lucide-react'
-import { useCrearRevision, usePresupuesto, useRevisiones } from '@/hooks/usePresupuestos'
+import { useCambiarEstadoPresupuesto, useCrearRevision, usePresupuesto, useRevisiones } from '@/hooks/usePresupuestos'
 import {
+  ESTADOS_PRESUPUESTO,
   calcularTotalPresupuesto,
   estadoBadgeVariant,
   estadoLabel,
   revisionLabel,
+  type EstadoPresupuesto,
   type Presupuesto,
   type PresupuestoVersion, codigoPresupuesto } from '@/types/presupuesto'
 import { compartirPresupuestoPdf, generarPresupuestoPdf } from '@/lib/presupuestoPdf'
@@ -15,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -53,7 +56,7 @@ export function PresupuestoDetailPage() {
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold">Presupuesto {codigoPresupuesto(presupuesto.numero)}</h1>
             <Badge>{revisionLabel(presupuesto.revision)}</Badge>
-            <Badge variant={estadoBadgeVariant(presupuesto.estado)}>{estadoLabel(presupuesto.estado)}</Badge>
+            <SelectorEstado presupuesto={presupuesto} />
           </div>
           {presupuesto.clienteId ? (
             <Link to={`/clientes/${presupuesto.clienteId}`} className="text-muted-foreground hover:text-foreground hover:underline">
@@ -110,6 +113,34 @@ export function PresupuestoDetailPage() {
         onOpenChange={setRevisionDialogOpen}
         onCreated={() => navigate(`/presupuestos/${presupuesto.id}/editar`)}
       />
+    </div>
+  )
+}
+
+function SelectorEstado({ presupuesto }: { presupuesto: Presupuesto }) {
+  const cambiarEstado = useCambiarEstadoPresupuesto()
+
+  function handleChange(v: string) {
+    // Radix Select puede emitir '' cuando el valor cambia desde afuera.
+    if (!v || v === presupuesto.estado) return
+    cambiarEstado.mutate({ id: presupuesto.id, estado: v as EstadoPresupuesto })
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Select value={presupuesto.estado} onValueChange={handleChange} disabled={cambiarEstado.isPending}>
+        <SelectTrigger aria-label="Cambiar estado" className="h-8 w-auto gap-2">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {ESTADOS_PRESUPUESTO.map((e) => (
+            <SelectItem key={e.value} value={e.value}>
+              {e.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {cambiarEstado.isError && <span className="text-sm text-destructive">No se pudo cambiar el estado.</span>}
     </div>
   )
 }
