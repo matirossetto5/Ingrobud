@@ -11,7 +11,7 @@ type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChan
 const NUM_RE = /^[\d.,]*$/
 
 /** Interpreta lo escrito en formato argentino ("1.234,5") o con punto decimal ("1234.5"). */
-export function parseNumero(texto: string): number {
+function parseNumero(texto: string): number {
   let s = texto.trim().replace(/\s/g, '')
   if (!s) return 0
   if (s.includes(',')) {
@@ -35,12 +35,7 @@ function aTextoEdicion(n: number): string {
  */
 function NumberInput({ value, onValueChange, decimales = 2, onFocus, onBlur, ...props }: Props) {
   const [editando, setEditando] = React.useState(false)
-  const [texto, setTexto] = React.useState(() => aTextoEdicion(value))
-
-  // Si el valor cambia desde afuera mientras no se edita, sincronizar.
-  React.useEffect(() => {
-    if (!editando) setTexto(aTextoEdicion(value))
-  }, [value, editando])
+  const [texto, setTexto] = React.useState('')
 
   const mostrado = editando
     ? texto
