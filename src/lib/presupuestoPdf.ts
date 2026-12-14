@@ -1,5 +1,5 @@
 import type { PresupuestoVersion } from '@/types/presupuesto'
-import { calcularTotalPresupuesto, codigoPresupuesto, estadoLabel, montoEtapa } from '@/types/presupuesto'
+import { calcularTotalPresupuesto, codigoPresupuesto, estadoLabel, montoEtapa, textoPlazoEntrega } from '@/types/presupuesto'
 import { EMPRESA } from '@/lib/empresa'
 import logoOscuroUrl from '@/assets/brand/logo-lockup-dark-bg.png'
 import { textoActualizacion } from '@/lib/condiciones'
@@ -142,6 +142,27 @@ async function construirPdf(presupuesto: PresupuestoVersion): Promise<{ doc: JsP
     doc.setFontSize(7)
     doc.setTextColor(...MUTED)
     doc.text('DESCRIPCIÓN DEL TRABAJO', MARGIN_X + 5, cursorY + 6)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(9)
+    doc.setTextColor(...INK)
+    doc.text(lineas, MARGIN_X + 5, cursorY + 11.5)
+    cursorY += alto + 6
+  }
+
+  const plazo = textoPlazoEntrega(presupuesto)
+  if (plazo) {
+    const lineas = doc.splitTextToSize(`${plazo}.`, PAGE_WIDTH - MARGIN_X * 2 - 10)
+    const alto = 12 + lineas.length * 4.5
+    if (cursorY + alto > PAGE_HEIGHT - 22) {
+      doc.addPage()
+      cursorY = 20
+    }
+    doc.setFillColor(...SOFT)
+    doc.rect(MARGIN_X, cursorY, PAGE_WIDTH - MARGIN_X * 2, alto, 'F')
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(7)
+    doc.setTextColor(...MUTED)
+    doc.text('PLAZO DE ENTREGA', MARGIN_X + 5, cursorY + 6)
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(9)
     doc.setTextColor(...INK)

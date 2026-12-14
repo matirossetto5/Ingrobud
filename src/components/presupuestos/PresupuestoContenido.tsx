@@ -1,5 +1,5 @@
 import type { PresupuestoVersion } from '@/types/presupuesto'
-import { calcularSubtotalSeccion, calcularTotalPresupuesto, montoEtapa } from '@/types/presupuesto'
+import { calcularSubtotalSeccion, calcularTotalPresupuesto, montoEtapa, textoPlazoEntrega } from '@/types/presupuesto'
 import { textoActualizacion } from '@/lib/condiciones'
 import { formatCurrency, formatDate, formatPorcentaje } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -9,6 +9,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 export function PresupuestoContenido({ presupuesto }: { presupuesto: PresupuestoVersion }) {
   const total = calcularTotalPresupuesto(presupuesto.secciones)
   const money = (value: number) => formatCurrency(value, presupuesto.moneda)
+  const plazo = textoPlazoEntrega(presupuesto)
 
   return (
     <>
@@ -29,7 +30,7 @@ export function PresupuestoContenido({ presupuesto }: { presupuesto: Presupuesto
         </CardContent>
       </Card>
 
-      {(presupuesto.proyecto || presupuesto.ubicacion || presupuesto.superficie > 0 || presupuesto.descripcionTrabajo) && (
+      {(presupuesto.proyecto || presupuesto.ubicacion || presupuesto.superficie > 0 || presupuesto.descripcionTrabajo || plazo) && (
         <Card>
           <CardContent className="grid gap-4 p-6 sm:grid-cols-3">
             {presupuesto.proyecto && (
@@ -54,6 +55,12 @@ export function PresupuestoContenido({ presupuesto }: { presupuesto: Presupuesto
               <div className="sm:col-span-3">
                 <p className="text-xs font-medium text-muted-foreground">Descripción del trabajo</p>
                 <p className="whitespace-pre-wrap">{presupuesto.descripcionTrabajo}</p>
+              </div>
+            )}
+            {plazo && (
+              <div className="sm:col-span-3">
+                <p className="text-xs font-medium text-muted-foreground">Plazo de entrega</p>
+                <p>{plazo}</p>
               </div>
             )}
           </CardContent>

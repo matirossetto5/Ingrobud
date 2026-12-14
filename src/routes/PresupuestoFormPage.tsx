@@ -15,6 +15,11 @@ import {
   sumaPorcentajes,
   type Moneda,
   type PresupuestoInput,
+  type PlazoUnidad,
+  type PlazoDesde,
+  PLAZO_UNIDADES,
+  PLAZO_DESDE,
+  textoPlazoEntrega,
   type PresupuestoSeccion,
   revisionLabel, codigoPresupuesto } from '@/types/presupuesto'
 import { formatCurrency, formatMes } from '@/lib/utils'
@@ -65,6 +70,9 @@ export function PresupuestoFormPage() {
         ubicacion: presupuesto.ubicacion,
         superficie: presupuesto.superficie,
         descripcionTrabajo: presupuesto.descripcionTrabajo,
+        plazoCantidad: presupuesto.plazoCantidad,
+        plazoUnidad: presupuesto.plazoUnidad,
+        plazoDesde: presupuesto.plazoDesde,
         notas: presupuesto.notas,
         observaciones: presupuesto.observaciones,
         moneda: presupuesto.moneda,
@@ -91,6 +99,9 @@ export function PresupuestoFormPage() {
       ubicacion: origenCopia.ubicacion,
       superficie: origenCopia.superficie,
       descripcionTrabajo: origenCopia.descripcionTrabajo,
+      plazoCantidad: origenCopia.plazoCantidad,
+      plazoUnidad: origenCopia.plazoUnidad,
+      plazoDesde: origenCopia.plazoDesde,
       notas: origenCopia.notas,
       observaciones: origenCopia.observaciones,
       moneda: origenCopia.moneda,
@@ -305,10 +316,11 @@ export function PresupuestoFormPage() {
             <Input id="ubicacion" value={form.ubicacion} onChange={(e) => update('ubicacion', e.target.value)} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="superficie">Superficie (m²)</Label>
+            <Label htmlFor="superficie">Superficie (m², opcional)</Label>
             <NumberInput
               id="superficie"
               value={form.superficie || 0}
+              placeholder="Sin superficie"
               onValueChange={(v) => update('superficie', v)}
             />
           </div>
@@ -319,6 +331,47 @@ export function PresupuestoFormPage() {
               value={form.descripcionTrabajo}
               onChange={(e) => update('descripcionTrabajo', e.target.value)}
             />
+          </div>
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <Label htmlFor="plazoCantidad">Plazo de entrega</Label>
+            <div className="grid grid-cols-12 gap-2">
+              <NumberInput
+                id="plazoCantidad"
+                className="col-span-3 sm:col-span-2"
+                placeholder="—"
+                value={form.plazoCantidad}
+                onValueChange={(v) => update('plazoCantidad', v)}
+              />
+              <select
+                aria-label="Unidad del plazo"
+                className="col-span-9 h-10 rounded-md border border-border bg-background px-2 text-sm sm:col-span-3"
+                value={form.plazoUnidad}
+                onChange={(e) => update('plazoUnidad', e.target.value as PlazoUnidad)}
+              >
+                {PLAZO_UNIDADES.map((u) => (
+                  <option key={u.value} value={u.value}>
+                    {u.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Desde cuándo corre el plazo"
+                className="col-span-12 h-10 rounded-md border border-border bg-background px-2 text-sm sm:col-span-7"
+                value={form.plazoDesde}
+                onChange={(e) => update('plazoDesde', e.target.value as PlazoDesde)}
+              >
+                {PLAZO_DESDE.map((d) => (
+                  <option key={d.value} value={d.value}>
+                    a partir de {d.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {textoPlazoEntrega(form)
+                ? `En el presupuesto: “Plazo de entrega: ${textoPlazoEntrega(form)}.”`
+                : 'Dejalo vacío si no querés indicar plazo.'}
+            </p>
           </div>
           {form.moneda === 'ARS' && (
             <div className="flex flex-col gap-1.5">
