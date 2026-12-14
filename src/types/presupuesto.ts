@@ -7,6 +7,34 @@ export const ESTADOS_PRESUPUESTO: { value: EstadoPresupuesto; label: string }[] 
   { value: 'rechazado', label: 'Rechazado' },
 ]
 
+export type PlazoUnidad = 'dias_habiles' | 'dias_corridos' | 'semanas' | 'meses'
+
+export const PLAZO_UNIDADES: { value: PlazoUnidad; label: string; singular: string }[] = [
+  { value: 'dias_habiles', label: 'días hábiles', singular: 'día hábil' },
+  { value: 'dias_corridos', label: 'días corridos', singular: 'día corrido' },
+  { value: 'semanas', label: 'semanas', singular: 'semana' },
+  { value: 'meses', label: 'meses', singular: 'mes' },
+]
+
+/** Desde cuándo corre el plazo de entrega. */
+export type PlazoDesde = 'documentacion_y_anticipo' | 'documentacion' | 'anticipo' | 'aprobacion'
+
+export const PLAZO_DESDE: { value: PlazoDesde; label: string }[] = [
+  { value: 'documentacion_y_anticipo', label: 'recibida la documentación y el anticipo' },
+  { value: 'documentacion', label: 'recibida la documentación' },
+  { value: 'anticipo', label: 'recibido el anticipo' },
+  { value: 'aprobacion', label: 'aprobado el presupuesto' },
+]
+
+/** Texto del plazo para mostrar ("30 días hábiles a partir de recibida la documentación y el anticipo"); '' si no hay. */
+export function textoPlazoEntrega(p: { plazoCantidad: number; plazoUnidad: PlazoUnidad; plazoDesde: PlazoDesde }): string {
+  if (!p.plazoCantidad) return ''
+  const unidad = PLAZO_UNIDADES.find((u) => u.value === p.plazoUnidad) ?? PLAZO_UNIDADES[0]
+  const desde = PLAZO_DESDE.find((d) => d.value === p.plazoDesde) ?? PLAZO_DESDE[0]
+  const n = p.plazoCantidad.toLocaleString('es-AR')
+  return `${n} ${p.plazoCantidad === 1 ? unidad.singular : unidad.label} a partir de ${desde.label}`
+}
+
 export type Moneda = 'ARS' | 'USD'
 
 export const MONEDAS: { value: Moneda; label: string }[] = [
@@ -53,6 +81,10 @@ export interface Presupuesto {
   /** Superficie en m² (0 si no aplica). */
   superficie: number
   descripcionTrabajo: string
+  /** Plazo de entrega (0 si no se indica), su unidad y desde cuándo corre. */
+  plazoCantidad: number
+  plazoUnidad: PlazoUnidad
+  plazoDesde: PlazoDesde
   notas: string
   /** Observaciones / alcance: qué incluye y qué no. Una línea por punto; cambian según el presupuesto. */
   observaciones: string[]
@@ -86,6 +118,9 @@ export interface PresupuestoRevision {
   ubicacion: string
   superficie: number
   descripcionTrabajo: string
+  plazoCantidad: number
+  plazoUnidad: PlazoUnidad
+  plazoDesde: PlazoDesde
   notas: string
   observaciones: string[]
   moneda: Moneda
@@ -110,6 +145,9 @@ export type PresupuestoVersion = Pick<
   | 'ubicacion'
   | 'superficie'
   | 'descripcionTrabajo'
+  | 'plazoCantidad'
+  | 'plazoUnidad'
+  | 'plazoDesde'
   | 'notas'
   | 'observaciones'
   | 'moneda'
@@ -181,6 +219,9 @@ export function emptyPresupuestoInput(): PresupuestoInput {
     ubicacion: '',
     superficie: 0,
     descripcionTrabajo: '',
+    plazoCantidad: 0,
+    plazoUnidad: 'dias_habiles',
+    plazoDesde: 'documentacion_y_anticipo',
     notas: '',
     observaciones: [],
     moneda: 'ARS',
