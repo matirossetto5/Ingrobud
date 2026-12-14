@@ -20,6 +20,7 @@ import {
 import { formatCurrency, formatMes } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { NumberInput } from '@/components/ui/number-input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -305,13 +306,10 @@ export function PresupuestoFormPage() {
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="superficie">Superficie (m²)</Label>
-            <Input
+            <NumberInput
               id="superficie"
-              type="number"
-              min={0}
-              step="any"
-              value={form.superficie || ''}
-              onChange={(e) => update('superficie', Number(e.target.value))}
+              value={form.superficie || 0}
+              onValueChange={(v) => update('superficie', v)}
             />
           </div>
           <div className="flex flex-col gap-1.5 sm:col-span-2">
@@ -365,38 +363,16 @@ export function PresupuestoFormPage() {
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               {seccion.items.map((item) => (
-                <div key={item.id} className="grid grid-cols-12 gap-2">
-                  <Input
-                    className="col-span-12 sm:col-span-4"
-                    placeholder="Descripción"
-                    value={item.descripcion}
-                    onChange={(e) => updateItem(seccion.id, item.id, { descripcion: e.target.value })}
-                  />
-                  <Input
-                    className="col-span-4 sm:col-span-2"
-                    type="number"
-                    min={0}
-                    step="any"
-                    placeholder="Cantidad"
-                    value={item.cantidad}
-                    onChange={(e) => updateItem(seccion.id, item.id, { cantidad: Number(e.target.value) })}
-                  />
-                  <Input
-                    className="col-span-4 sm:col-span-2"
-                    placeholder="Unidad (m², gl…)"
-                    value={item.unidad}
-                    onChange={(e) => updateItem(seccion.id, item.id, { unidad: e.target.value })}
-                  />
-                  <Input
-                    className="col-span-6 sm:col-span-3"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    placeholder="Precio unit."
-                    value={item.precioUnitario}
-                    onChange={(e) => updateItem(seccion.id, item.id, { precioUnitario: Number(e.target.value) })}
-                  />
-                  <div className="col-span-2 sm:col-span-1 flex items-center justify-end">
+                <div key={item.id} className="flex flex-col gap-2 rounded-md border border-border/60 p-3">
+                  <div className="flex items-start gap-2">
+                    <Textarea
+                      className="min-h-10 flex-1"
+                      rows={1}
+                      placeholder="Descripción del ítem"
+                      aria-label="Descripción del ítem"
+                      value={item.descripcion}
+                      onChange={(e) => updateItem(seccion.id, item.id, { descripcion: e.target.value })}
+                    />
                     {seccion.items.length > 1 && (
                       <Button
                         type="button"
@@ -408,6 +384,34 @@ export function PresupuestoFormPage() {
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     )}
+                  </div>
+                  <div className="grid grid-cols-12 gap-2">
+                    <label className="col-span-3 flex flex-col gap-1 text-xs text-muted-foreground sm:col-span-2">
+                      Cantidad
+                      <NumberInput
+                        value={item.cantidad}
+                        onValueChange={(v) => updateItem(seccion.id, item.id, { cantidad: v })}
+                      />
+                    </label>
+                    <label className="col-span-3 flex flex-col gap-1 text-xs text-muted-foreground sm:col-span-2">
+                      Unidad
+                      <Input
+                        placeholder="m², gl…"
+                        value={item.unidad}
+                        onChange={(e) => updateItem(seccion.id, item.id, { unidad: e.target.value })}
+                      />
+                    </label>
+                    <label className="col-span-6 flex flex-col gap-1 text-xs text-muted-foreground sm:col-span-4">
+                      Precio unitario
+                      <NumberInput
+                        value={item.precioUnitario}
+                        onValueChange={(v) => updateItem(seccion.id, item.id, { precioUnitario: v })}
+                      />
+                    </label>
+                    <div className="col-span-12 flex flex-col justify-end text-right text-sm sm:col-span-4 sm:pb-2.5">
+                      <span className="text-xs text-muted-foreground">Importe</span>
+                      <span className="font-medium">{formatCurrency(item.cantidad * item.precioUnitario, form.moneda)}</span>
+                    </div>
                   </div>
                 </div>
               ))}

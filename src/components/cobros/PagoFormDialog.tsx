@@ -10,6 +10,7 @@ import { generarReciboPdf } from '@/lib/reciboPdf'
 import { formatCurrency, formatMes } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { NumberInput } from '@/components/ui/number-input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
@@ -230,28 +231,17 @@ function PagoForm({
           <Label htmlFor="montoBase">
             {actualizar ? `Cancela (a valores de ${formatMes(presupuesto.mesBaseCac)})` : 'Monto'}
           </Label>
-          <Input
-            id="montoBase"
-            type="number"
-            min={0}
-            step="0.01"
-            required
-            value={montoBase}
-            onChange={(e) => setMontoBase(Number(e.target.value))}
-          />
+          <NumberInput id="montoBase" required value={montoBase} onValueChange={setMontoBase} />
           <p className="text-xs text-muted-foreground">Pendiente: {money(pendienteDe(etapaId))}</p>
         </div>
         {actualizar && (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="monto">A cobrar (actualizado)</Label>
-            <Input
+            <NumberInput
               id="monto"
-              type="number"
-              min={0}
-              step="0.01"
               disabled={faltaIndice}
               value={monto}
-              onChange={(e) => setMontoBase(Number(e.target.value) / coeficiente)}
+              onValueChange={(v) => setMontoBase(v / coeficiente)}
             />
             <p className="text-xs text-muted-foreground">Podés cargar lo cobrado y se calcula lo que cancela.</p>
           </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { useCatalogo, useObservacionesFrecuentes, useSaveCatalogo, useSaveObservacionesFrecuentes } from '@/hooks/useConfig'
 import { Input } from '@/components/ui/input'
+import { NumberInput } from '@/components/ui/number-input'
 import {
   descargarCopiaCompleta,
   exportarClientesCsv,
@@ -61,14 +62,11 @@ function CatalogoCard() {
               value={item.unidad}
               onChange={(e) => cambiar(item.id, { unidad: e.target.value })}
             />
-            <Input
+            <NumberInput
               className="col-span-5 sm:col-span-3"
-              type="number"
-              min={0}
-              step="any"
               placeholder="Precio unit."
               value={item.precioUnitario}
-              onChange={(e) => cambiar(item.id, { precioUnitario: Number(e.target.value) })}
+              onValueChange={(v) => cambiar(item.id, { precioUnitario: v })}
             />
             <Button
               type="button"
