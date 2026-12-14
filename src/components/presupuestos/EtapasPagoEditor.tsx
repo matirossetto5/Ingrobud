@@ -3,6 +3,7 @@ import { montoEtapa, nuevaEtapa, sumaPorcentajes, type EtapaPago, type Moneda } 
 import { formatCurrency, formatPorcentaje } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { NumberInput } from '@/components/ui/number-input'
 
 const redondear2 = (n: number) => Math.round(n * 100) / 100
 
@@ -51,25 +52,18 @@ export function EtapasPagoEditor({
             value={etapa.descripcion}
             onChange={(e) => updateEtapa(etapa.id, { descripcion: e.target.value })}
           />
-          <Input
+          <NumberInput
             className="col-span-4 sm:col-span-2"
-            type="number"
-            min={0}
-            max={100}
-            step="0.01"
             aria-label="Porcentaje de la etapa"
             value={etapa.porcentaje}
-            onChange={(e) => updateEtapa(etapa.id, { porcentaje: Number(e.target.value) })}
+            onValueChange={(v) => updateEtapa(etapa.id, { porcentaje: Math.min(100, v) })}
           />
-          <Input
+          <NumberInput
             className="col-span-6 sm:col-span-3"
-            type="number"
-            min={0}
-            step="0.01"
             aria-label="Monto de la etapa"
             disabled={total <= 0}
             value={redondear2(montoEtapa(total, etapa))}
-            onChange={(e) => updateEtapa(etapa.id, { porcentaje: (Number(e.target.value) / total) * 100 })}
+            onValueChange={(v) => updateEtapa(etapa.id, { porcentaje: (v / total) * 100 })}
           />
           <div className="col-span-2 flex items-center justify-end sm:col-span-1">
             <Button
