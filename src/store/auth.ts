@@ -8,7 +8,7 @@ import {
 import { auth, isFirebaseConfigured } from '@/lib/firebase'
 
 // Único usuario con acceso a la app (debe coincidir con firestore.rules y storage.rules).
-export const ADMIN_EMAIL = 'matirossetto@msn.com'
+export const ADMIN_EMAIL = 'rossetto.ing@gmail.com'
 
 function isAdmin(user: User | null): user is User {
   return user?.email?.toLowerCase() === ADMIN_EMAIL
