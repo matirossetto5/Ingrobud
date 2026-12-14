@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  cambiarEstadoPresupuesto,
   crearRevision,
   createPresupuesto,
   deletePresupuesto,
@@ -10,7 +11,7 @@ import {
   marcarEtapaEntregada,
   updatePresupuesto,
 } from '@/lib/presupuestos'
-import type { Presupuesto, PresupuestoInput } from '@/types/presupuesto'
+import type { EstadoPresupuesto, Presupuesto, PresupuestoInput } from '@/types/presupuesto'
 
 const presupuestosKey = ['presupuestos'] as const
 const presupuestoKey = (id: string) => ['presupuestos', id] as const
@@ -91,6 +92,17 @@ export function useMarcarEtapaEntregada() {
     onSuccess: (_data, { presupuesto }) => {
       queryClient.invalidateQueries({ queryKey: presupuestosKey })
       queryClient.invalidateQueries({ queryKey: presupuestoKey(presupuesto.id) })
+    },
+  })
+}
+
+export function useCambiarEstadoPresupuesto() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, estado }: { id: string; estado: EstadoPresupuesto }) => cambiarEstadoPresupuesto(id, estado),
+    onSuccess: (_data, { id }) => {
+      queryClient.invalidateQueries({ queryKey: presupuestosKey })
+      queryClient.invalidateQueries({ queryKey: presupuestoKey(id) })
     },
   })
 }

@@ -14,7 +14,7 @@ import {
   type DocumentSnapshot,
 } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
-import type { EtapaPago, Presupuesto, PresupuestoInput, PresupuestoRevision } from '@/types/presupuesto'
+import type { EstadoPresupuesto, EtapaPago, Presupuesto, PresupuestoInput, PresupuestoRevision } from '@/types/presupuesto'
 
 const COLLECTION = 'presupuestos'
 const REVISIONES = 'revisiones'
@@ -131,6 +131,11 @@ export async function createPresupuesto(input: PresupuestoInput): Promise<string
 export async function marcarEtapaEntregada(presupuesto: Presupuesto, etapaId: string, fecha: string): Promise<void> {
   const etapasPago = presupuesto.etapasPago.map((e) => (e.id === etapaId ? { ...e, entregadaEl: fecha } : e))
   await updateDoc(doc(requireDb(), COLLECTION, presupuesto.id), { etapasPago })
+}
+
+/** Cambia solo el estado (enviado, aprobado, etc.). No toca el contenido, así que no genera revisión. */
+export async function cambiarEstadoPresupuesto(id: string, estado: EstadoPresupuesto): Promise<void> {
+  await updateDoc(doc(requireDb(), COLLECTION, id), { estado, updatedAt: serverTimestamp() })
 }
 
 export async function updatePresupuesto(id: string, input: PresupuestoInput): Promise<void> {
